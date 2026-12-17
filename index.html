@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link id="manifest-link" rel="manifest" href="">
 
-  <!-- html2canvas para compartilhar imagem nítida no WhatsApp -->
+  <!-- html2canvas para gerar imagem nítida para compartilhar no WhatsApp -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
   <!-- Firebase App + Realtime Database (Compat v10) -->
@@ -242,9 +242,9 @@
       table-layout: fixed;
     }
 
-    /* Proporções otimizadas para tela de celular */
-    col.c-data { width: 22%; }
-    col.c-hora { width: 16%; }
+    /* Proporções exatas para celular */
+    col.c-data { width: 21%; }
+    col.c-hora { width: 17%; }
     col.c-ev   { width: 27%; }
     col.c-end  { width: 35%; }
 
@@ -269,7 +269,7 @@
       padding-left: 2px;
     }
 
-    /* Botão discreto com seta (▾) para filtros de seleção múltipla */
+    /* Botão discreto com seta (▾) para filtros múltiplos */
     .col-filter-btn {
       width: 100%;
       padding: 4px 5px;
@@ -433,18 +433,6 @@
       font-style: italic;
       font-size: 12px;
       opacity: 0.65;
-    }
-
-    .badge-origem {
-      display: inline-block;
-      font-size: 9px;
-      font-weight: 700;
-      padding: 1px 4px;
-      border-radius: 4px;
-      background-color: var(--primary-light);
-      color: var(--primary);
-      margin-left: 3px;
-      vertical-align: middle;
     }
 
     /* RODAPÉ DE TELEFONES */
@@ -681,6 +669,12 @@
       color: var(--text-muted);
     }
 
+    .day-tag.legacy {
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+
     .saved-item-actions {
       display: flex;
       gap: 8px;
@@ -877,8 +871,8 @@
     <div class="header-top-row">
       <div class="app-title">Escala de atendimento a Reunião de enfermos</div>
       <div class="header-actions">
-        <button id="btn-install-pwa" class="icon-btn" onclick="instalarApp()">📲 Instalar</button>
-        <button id="btn-theme" class="icon-btn" onclick="alternarTema()">🌙 Tema</button>
+        <button id="btn-install-pwa" class="icon-btn" type="button" onclick="instalarApp()">📲 Instalar</button>
+        <button id="btn-theme" class="icon-btn" type="button" onclick="alternarTema()">🌙 Tema</button>
       </div>
     </div>
 
@@ -897,7 +891,7 @@
     </div>
 
     <div class="sync-badge">
-      <span id="sync-status">🔄 Conectando ao banco de dados...</span>
+      <span id="sync-status">🟠 Carregando...</span>
       <span>Toque na linha para editar</span>
     </div>
   </header>
@@ -907,10 +901,10 @@
     <!-- TELA 1: AGENDA DO MÊS (HOME) -->
     <section id="view-home" class="view-section active">
       <div class="home-toolbar">
-        <button class="btn-action btn-share" onclick="compartilharImagem()">
+        <button class="btn-action btn-share" type="button" onclick="compartilharImagem()">
           📤 Compartilhar / Baixar Imagem
         </button>
-        <button id="btn-limpar-filtros" class="btn-action btn-clear-filters" onclick="limparFiltros()">
+        <button id="btn-limpar-filtros" class="btn-action btn-clear-filters" type="button" onclick="limparFiltros()">
           ✖ Limpar Filtros
         </button>
       </div>
@@ -965,7 +959,7 @@
       <div class="phones-card">
         <div class="phones-header">
           <h3>📞 Telefones de Contato</h3>
-          <button class="btn-edit-phones" onclick="abrirModalTelefones()">Editar</button>
+          <button class="btn-edit-phones" type="button" onclick="abrirModalTelefones()">Editar</button>
         </div>
         <div class="phones-grid" id="phones-display">
           <!-- Preenchido via JS -->
@@ -978,10 +972,11 @@
       <div class="card-box">
         <h2 id="form-evento-titulo">➕ Cadastrar Evento</h2>
         <p class="helper-text">
-          Preencha o nome, horário e endereço. Se marcar um ou mais <strong>dias da semana</strong>, o evento entrará sozinho na agenda de todos os meses! Se não marcar nenhum dia, ficará disponível para uso manual.
+          Preencha o nome, endereço e horário. Se marcar um ou mais <strong>dias da semana</strong>, o evento entrará sozinho na agenda de todos os meses! Se não marcar nenhum dia, ficará disponível para uso manual.
         </p>
 
         <input type="hidden" id="ev-edit-id" value="">
+        <input type="hidden" id="ev-edit-source" value="eventos">
 
         <div class="form-field">
           <label for="ev-nome">Nome do Evento / Pessoa</label>
@@ -989,7 +984,7 @@
         </div>
 
         <div class="form-field">
-          <label for="ev-endereco">Endereço / Local completo</label>
+          <label for="ev-endereco">Endereço Completo</label>
           <input type="text" id="ev-endereco" placeholder="Ex: Rua Nascer do Sol, 517">
         </div>
 
@@ -999,7 +994,7 @@
         </div>
 
         <div class="form-field">
-          <label>Dia(s) da semana (preenchimento automático):</label>
+          <label>Dia(s) da semana recorrentes (opcional):</label>
           <div class="weekdays-grid" id="ev-dias-semana">
             <label class="day-chip" data-day="0"><input type="checkbox" value="0">dom</label>
             <label class="day-chip" data-day="1"><input type="checkbox" value="1">seg</label>
@@ -1012,8 +1007,8 @@
         </div>
 
         <div class="form-buttons-row">
-          <button class="btn-cancel-edit" id="btn-cancel-ev" onclick="cancelarEdicaoEvento()">Cancelar</button>
-          <button class="btn-save-big" id="btn-save-ev" onclick="salvarEventoUnificado()">✅ Salvar Evento</button>
+          <button class="btn-cancel-edit" id="btn-cancel-ev" type="button" onclick="cancelarEdicaoEvento()">Cancelar</button>
+          <button class="btn-save-big" id="btn-save-ev" type="button" onclick="salvarEventoUnificado()">✅ Salvar Evento</button>
         </div>
       </div>
 
@@ -1029,12 +1024,12 @@
 
   <!-- BARRA DE NAVEGAÇÃO INFERIOR (2 ABAS GRANDES) -->
   <nav class="bottom-nav">
-    <button class="nav-item active" id="nav-home" onclick="mudarAba('home')">
+    <button class="nav-item active" id="nav-home" type="button" onclick="mudarAba('home')">
       <span class="nav-icon">📅</span>
       <span>Agenda</span>
     </button>
-    <button class="nav-item" id="nav-eventos" onclick="mudarAba('eventos')">
-      <span class="nav-icon">📋</span>
+    <button class="nav-item" id="nav-eventos" type="button" onclick="mudarAba('eventos')">
+      <span class="nav-icon">📍</span>
       <span>Eventos</span>
     </button>
   </nav>
@@ -1044,7 +1039,7 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <h3 id="modal-dia-titulo">Editar Dia</h3>
-        <button class="btn-close-modal" onclick="fecharModal('modal-dia')">Fechar ✖</button>
+        <button class="btn-close-modal" type="button" onclick="fecharModal('modal-dia')">Fechar ✖</button>
       </div>
 
       <div class="form-field">
@@ -1070,11 +1065,11 @@
       </div>
 
       <div class="modal-buttons">
-        <button class="btn-clear-day" id="btn-modal-apagar" onclick="apagarLinhaDia()">🗑️ Apagar</button>
-        <button class="btn-save-big" style="flex: 2;" onclick="salvarLinhaDia()">✅ Salvar na Agenda</button>
+        <button class="btn-clear-day" id="btn-modal-apagar" type="button" onclick="apagarLinhaDia()">🗑️ Apagar</button>
+        <button class="btn-save-big" style="flex: 2;" type="button" onclick="salvarLinhaDia()">✅ Salvar</button>
       </div>
 
-      <button class="btn-add-extra" id="btn-modal-add-extra" onclick="prepararNovoEventoMesmoDia()">
+      <button class="btn-add-extra" id="btn-modal-add-extra" type="button" onclick="prepararNovoEventoMesmoDia()">
         ➕ Adicionar outro evento neste dia
       </button>
     </div>
@@ -1085,7 +1080,7 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <h3>Editar Telefones</h3>
-        <button class="btn-close-modal" onclick="fecharModal('modal-telefones')">Fechar ✖</button>
+        <button class="btn-close-modal" type="button" onclick="fecharModal('modal-telefones')">Fechar ✖</button>
       </div>
 
       <div class="form-field">
@@ -1098,7 +1093,7 @@
         <input type="text" id="tel-2" placeholder="Ex: Oziel • 11 98211-9585">
       </div>
 
-      <button class="btn-save-big" onclick="salvarTelefones()">✅ Salvar Telefones</button>
+      <button class="btn-save-big" type="button" onclick="salvarTelefones()">✅ Salvar Telefones</button>
     </div>
   </div>
 
@@ -1107,12 +1102,12 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <h3>Confirmar Ação</h3>
-        <button class="btn-close-modal" onclick="fecharModal('modal-confirm')">Fechar ✖</button>
+        <button class="btn-close-modal" type="button" onclick="fecharModal('modal-confirm')">Fechar ✖</button>
       </div>
       <p id="confirm-text" class="helper-text" style="font-size: 16px; color: var(--text-main); font-weight: 600;"></p>
       <div class="modal-buttons">
-        <button class="btn-cancel-edit" style="display: block;" onclick="fecharModal('modal-confirm')">Cancelar</button>
-        <button class="btn-clear-day" id="btn-confirm-yes">Sim, apagar</button>
+        <button class="btn-cancel-edit" style="display: block;" type="button" onclick="fecharModal('modal-confirm')">Cancelar</button>
+        <button class="btn-clear-day" id="btn-confirm-yes" type="button">Sim, apagar</button>
       </div>
     </div>
   </div>
@@ -1122,7 +1117,7 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <h3 id="modal-filtro-titulo">Filtrar</h3>
-        <button class="btn-close-modal" onclick="fecharModal('modal-filtro')">Fechar ✖</button>
+        <button class="btn-close-modal" type="button" onclick="fecharModal('modal-filtro')">Fechar ✖</button>
       </div>
 
       <div class="filter-quick-actions">
@@ -1134,7 +1129,7 @@
         <!-- Preenchido via JS -->
       </div>
 
-      <button type="button" class="btn-save-big" onclick="aplicarFiltroDoModal()">✅ Aplicar / Fechar</button>
+      <button type="button" class="btn-save-big" onclick="aplicarFiltroDoModal()">✅ Aplicar</button>
     </div>
   </div>
 
@@ -1143,53 +1138,41 @@
 
   <script>
     // =========================================================
-    // 1. CONFIGURAÇÃO DO FIREBASE REALTIME DATABASE
-    // =========================================================
-    const firebaseConfig = {
-      databaseURL: "https://visitas-23364-default-rtdb.firebaseio.com/"
-    };
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-
-    // =========================================================
-    // 2. ESTADO GLOBAL DO APLICATIVO
+    // 1. ESTADO GLOBAL DO APLICATIVO
     // =========================================================
     const NOMES_MESES = [
       "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
       "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
     ];
     const DIAS_SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+    const VALOR_VAZIO = "__VAZIO__";
 
+    let db = null;
     let mesAtual = 11; // 0 = Jan, 11 = Dez
     let anoAtual = 2026;
 
-    // Estrutura no Firebase:
-    // eventos/{id}: { nome, endereco, hora, diasSemana: [0..6] }
-    // agenda/{YYYY-MM-DD}: {
-    //   extras: { pushId: { hora, evento, endereco } },
-    //   overrides: { [origemId]: { hora, evento, endereco } | { deleted: true } }
-    // }
-    // telefones: { tel1, tel2 }
-    let eventosCadastrados = {};
-    let dadosAgenda = {};
+    // Nós do Firebase (novo + legado compatível)
+    let eventosCadastrados = {};   // eventos/{id}: { nome, endereco, hora, diasSemana }
+    let eventosEnderecoLegado = {}; // eventosEndereco/{id}: { nome, endereco }
+    let eventosHorarioLegado = {};  // eventosHorario/{id}: { hora, nome }
+    let dadosAgenda = {};           // agenda/{YYYY-MM-DD}: legado { hora, evento, endereco } OU { extras, overrides, legacyDeleted }
     let telefonesContato = {
       tel1: "Leonildo • 11 98496-1782",
       tel2: "Oziel • 11 98211-9585"
     };
 
-    // Controle do modal do dia
+    // Contexto do modal de edição do dia
     let modalDiaContext = {
-      chaveData: null,      // "YYYY-MM-DD"
-      dataFormatada: "",    // "12/03 seg"
-      tipo: "novo",         // "recorrente" | "extra" | "novo"
-      itemId: null          // id do evento recorrente ou pushId do extra
+      chaveData: null,
+      dataFormatada: "",
+      tipo: "novo", // "recorrente" | "extra" | "legado" | "novo"
+      itemId: null
     };
 
-    // Callback de confirmação customizada
+    // Callback de confirmação
     let confirmCallback = null;
 
-    // Estado dos filtros de seleção múltipla (Set de strings por coluna)
-    const VALOR_VAZIO = "__VAZIO__";
+    // Estado dos filtros múltiplos
     let filtrosAtivos = {
       data: new Set(),
       hora: new Set(),
@@ -1204,10 +1187,359 @@
     };
     let colunaFiltroAtual = null;
 
+    // PWA
+    let deferredPrompt = null;
+
     // =========================================================
-    // 3. INICIALIZAÇÃO DE DATA (01/12/2026 A 31/12/2027)
+    // 2. INICIALIZAÇÃO DE DATA (01/12/2026 A 31/12/2027)
     // =========================================================
-    // 6. FILTROS DE SELEÇÃO MÚLTIPLA COM SETA (▾)
+    function inicializarDataAtual() {
+      const hoje = new Date();
+      const anoHoje = hoje.getFullYear();
+      const mesHoje = hoje.getMonth();
+
+      if (anoHoje === 2026 && mesHoje === 11) {
+        anoAtual = 2026;
+        mesAtual = 11;
+      } else if (anoHoje === 2027) {
+        anoAtual = 2027;
+        mesAtual = mesHoje;
+      } else {
+        anoAtual = 2026;
+        mesAtual = 11;
+      }
+
+      const selectAno = document.getElementById("select-ano");
+      if (selectAno) {
+        selectAno.value = String(anoAtual);
+      }
+      atualizarOpcoesMes();
+    }
+
+    function atualizarOpcoesMes() {
+      const selectMes = document.getElementById("select-mes");
+      const selectAno = document.getElementById("select-ano");
+      if (!selectMes || !selectAno) return;
+
+      const anoSel = parseInt(selectAno.value, 10) || 2026;
+      selectMes.innerHTML = "";
+
+      if (anoSel === 2026) {
+        const opt = document.createElement("option");
+        opt.value = "11";
+        opt.textContent = "Dezembro";
+        selectMes.appendChild(opt);
+        mesAtual = 11;
+        selectMes.value = "11";
+      } else {
+        NOMES_MESES.forEach((nome, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = nome;
+          selectMes.appendChild(opt);
+        });
+        if (mesAtual < 0 || mesAtual > 11) mesAtual = 0;
+        selectMes.value = String(mesAtual);
+      }
+    }
+
+    function aoMudarMesAno() {
+      const selectAno = document.getElementById("select-ano");
+      const selectMes = document.getElementById("select-mes");
+      const anoAnterior = anoAtual;
+
+      anoAtual = parseInt(selectAno.value, 10) || 2026;
+      if (anoAtual !== anoAnterior) {
+        atualizarOpcoesMes();
+      }
+      mesAtual = parseInt(selectMes.value, 10);
+      if (isNaN(mesAtual)) mesAtual = anoAtual === 2026 ? 11 : 0;
+
+      limparFiltros(false);
+      renderizarTabela();
+    }
+
+    // =========================================================
+    // 3. CONEXÃO COM FIREBASE (COM SUPORTE AOS DADOS ANTIGOS)
+    // =========================================================
+    function conectarFirebase() {
+      const statusEl = document.getElementById("sync-status");
+
+      if (typeof firebase === "undefined") {
+        statusEl.textContent = "🟠 Offline (sem biblioteca Firebase)";
+        return;
+      }
+
+      try {
+        const firebaseConfig = {
+          databaseURL: "https://visitas-23364-default-rtdb.firebaseio.com/"
+        };
+
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.database();
+
+        db.ref(".info/connected").on("value", (snap) => {
+          if (snap.val() === true) {
+            statusEl.textContent = "🟢 Sincronizado";
+          } else {
+            statusEl.textContent = "🟠 Offline";
+          }
+        });
+
+        // Novo nó unificado de eventos
+        db.ref("eventos").on("value", (snap) => {
+          eventosCadastrados = snap.val() || {};
+          renderizarListaEventos();
+          renderizarTabela();
+        });
+
+        // Compatibilidade: eventosEndereco antigos
+        db.ref("eventosEndereco").on("value", (snap) => {
+          eventosEnderecoLegado = snap.val() || {};
+          renderizarListaEventos();
+        });
+
+        // Compatibilidade: eventosHorario antigos
+        db.ref("eventosHorario").on("value", (snap) => {
+          eventosHorarioLegado = snap.val() || {};
+          renderizarListaEventos();
+        });
+
+        // Agenda por data (suporta formato antigo e novo)
+        db.ref("agenda").on("value", (snap) => {
+          dadosAgenda = snap.val() || {};
+          renderizarTabela();
+        });
+
+        // Telefones
+        db.ref("telefones").on("value", (snap) => {
+          if (snap.val()) {
+            telefonesContato = snap.val();
+          }
+          renderizarTelefones();
+        });
+      } catch (err) {
+        statusEl.textContent = "🟠 Offline (erro de conexão)";
+        console.error("Erro ao conectar Firebase:", err);
+      }
+    }
+
+    // Junta eventos novos + antigos para usar nos selects da Agenda e na lista
+    function obterTodosEventosCombinados() {
+      const lista = [];
+
+      Object.entries(eventosCadastrados).forEach(([id, item]) => {
+        if (!item) return;
+        lista.push({
+          source: "eventos",
+          id: id,
+          nome: item.nome || "",
+          endereco: item.endereco || "",
+          hora: item.hora || "",
+          diasSemana: Array.isArray(item.diasSemana) ? item.diasSemana.map(Number) : []
+        });
+      });
+
+      Object.entries(eventosEnderecoLegado).forEach(([id, item]) => {
+        if (!item) return;
+        lista.push({
+          source: "eventosEndereco",
+          id: id,
+          nome: item.nome || "",
+          endereco: item.endereco || "",
+          hora: "",
+          diasSemana: []
+        });
+      });
+
+      Object.entries(eventosHorarioLegado).forEach(([id, item]) => {
+        if (!item) return;
+        lista.push({
+          source: "eventosHorario",
+          id: id,
+          nome: item.nome || "Horário padrão",
+          endereco: "",
+          hora: item.hora || "",
+          diasSemana: []
+        });
+      });
+
+      lista.sort((a, b) => {
+        const compNome = a.nome.localeCompare(b.nome, "pt-BR");
+        if (compNome !== 0) return compNome;
+        return (a.hora || "").localeCompare(b.hora || "");
+      });
+
+      return lista;
+    }
+
+    // =========================================================
+    // 4. CONSTRUÇÃO DAS LINHAS DO MÊS (AUTOMÁTICO + MÚLTIPLAS)
+    // =========================================================
+    function obterLinhasDoMes() {
+      const linhas = [];
+      const totalDias = new Date(anoAtual, mesAtual + 1, 0).getDate();
+      const mesStr = String(mesAtual + 1).padStart(2, "0");
+
+      for (let dia = 1; dia <= totalDias; dia++) {
+        const diaStr = String(dia).padStart(2, "0");
+        const dataObj = new Date(anoAtual, mesAtual, dia);
+        const diaSemanaNum = dataObj.getDay(); // 0=dom ... 6=sáb
+        const diaSemana = DIAS_SEMANA[diaSemanaNum];
+        const dataFormatada = `${diaStr}/${mesStr} ${diaSemana}`;
+        const chaveData = `${anoAtual}-${mesStr}-${diaStr}`;
+        const isFimDeSemana = (diaSemanaNum === 0 || diaSemanaNum === 6);
+
+        const regDia = dadosAgenda[chaveData] || {};
+        const overrides = regDia.overrides || {};
+        const extras = regDia.extras || {};
+
+        const itensDoDia = [];
+
+        // 1) Compatibilidade com registro antigo direto em agenda/YYYY-MM-DD/{ hora, evento, endereco }
+        if (!regDia.legacyDeleted && (regDia.hora || regDia.evento || regDia.endereco)) {
+          itensDoDia.push({
+            tipo: "legado",
+            itemId: "legacy",
+            hora: regDia.hora || "",
+            evento: regDia.evento || "",
+            endereco: regDia.endereco || ""
+          });
+        }
+
+        // 2) Eventos recorrentes cadastrados no nó unificado "eventos"
+        Object.entries(eventosCadastrados).forEach(([evId, ev]) => {
+          if (!ev) return;
+          const dias = Array.isArray(ev.diasSemana) ? ev.diasSemana.map(Number) : [];
+          if (!dias.includes(diaSemanaNum)) return;
+
+          const ov = overrides[evId];
+          if (ov && ov.deleted) return;
+
+          if (ov) {
+            itensDoDia.push({
+              tipo: "recorrente",
+              itemId: evId,
+              hora: ov.hora || "",
+              evento: ov.evento || "",
+              endereco: ov.endereco || ""
+            });
+          } else {
+            itensDoDia.push({
+              tipo: "recorrente",
+              itemId: evId,
+              hora: ev.hora || "",
+              evento: ev.nome || "",
+              endereco: ev.endereco || ""
+            });
+          }
+        });
+
+        // 3) Eventos extras/manuais adicionados neste dia específico
+        Object.entries(extras).forEach(([extraId, ex]) => {
+          if (!ex) return;
+          itensDoDia.push({
+            tipo: "extra",
+            itemId: extraId,
+            hora: ex.hora || "",
+            evento: ex.evento || "",
+            endereco: ex.endereco || ""
+          });
+        });
+
+        // Ordena automaticamente os eventos do dia por HORA
+        itensDoDia.sort((a, b) => {
+          const ha = a.hora || "99:99";
+          const hb = b.hora || "99:99";
+          if (ha !== hb) return ha.localeCompare(hb);
+          return (a.evento || "").localeCompare(b.evento || "", "pt-BR");
+        });
+
+        if (itensDoDia.length === 0) {
+          linhas.push({
+            chaveData,
+            dia,
+            dataFormatada,
+            diaStr,
+            mesStr,
+            diaSemana,
+            isFimDeSemana,
+            tipo: "novo",
+            itemId: null,
+            hora: "",
+            evento: "",
+            endereco: "",
+            vazio: true
+          });
+        } else {
+          itensDoDia.forEach((item) => {
+            linhas.push({
+              chaveData,
+              dia,
+              dataFormatada,
+              diaStr,
+              mesStr,
+              diaSemana,
+              isFimDeSemana,
+              tipo: item.tipo,
+              itemId: item.itemId,
+              hora: item.hora,
+              evento: item.evento,
+              endereco: item.endereco,
+              vazio: false
+            });
+          });
+        }
+      }
+
+      // Garante ordenação final por DATA e depois HORA
+      linhas.sort((a, b) => {
+        if (a.dia !== b.dia) return a.dia - b.dia;
+        const ha = a.hora || "99:99";
+        const hb = b.hora || "99:99";
+        if (ha !== hb) return ha.localeCompare(hb);
+        return (a.evento || "").localeCompare(b.evento || "", "pt-BR");
+      });
+
+      return linhas;
+    }
+
+    function renderizarTabela() {
+      const tbody = document.getElementById("agenda-tbody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      const linhas = obterLinhasDoMes();
+      atualizarOpcoesFiltros(linhas);
+
+      linhas.forEach((linha) => {
+        const tr = document.createElement("tr");
+        if (linha.isFimDeSemana) tr.classList.add("row-weekend");
+
+        tr.dataset.data = linha.dataFormatada;
+        tr.dataset.hora = linha.hora || "";
+        tr.dataset.evento = linha.evento || "";
+        tr.dataset.endereco = linha.endereco || "";
+
+        tr.onclick = () => abrirModalDia(linha);
+
+        tr.innerHTML = `
+          <td class="cell-date">${linha.diaStr}/${linha.mesStr} <span class="cell-day-badge">${linha.diaSemana}</span></td>
+          <td class="cell-hora">${linha.hora ? escapeHtml(linha.hora) : '<span class="cell-placeholder">--:--</span>'}</td>
+          <td class="cell-evento">${linha.evento ? escapeHtml(linha.evento) : '<span class="cell-placeholder">Toque...</span>'}</td>
+          <td class="cell-endereco">${linha.endereco ? escapeHtml(linha.endereco) : ""}</td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+
+      aplicarFiltros();
+    }
+
+    // =========================================================
+    // 5. FILTROS DE SELEÇÃO MÚLTIPLA COM SETA (▾)
     // =========================================================
     function atualizarOpcoesFiltros(linhas) {
       opcoesFiltrosMes.data = extrairOpcoesUnicas(linhas.map((l) => l.dataFormatada), false);
@@ -1215,7 +1547,6 @@
       opcoesFiltrosMes.evento = extrairOpcoesUnicas(linhas.map((l) => l.evento), true);
       opcoesFiltrosMes.endereco = extrairOpcoesUnicas(linhas.map((l) => l.endereco), true);
 
-      // Remove valores selecionados que não existem mais no mês atual
       ["data", "hora", "evento", "endereco"].forEach((col) => {
         const validos = new Set(opcoesFiltrosMes[col]);
         filtrosAtivos[col].forEach((val) => {
@@ -1318,7 +1649,6 @@
         if (cb.checked) marcados.push(cb.value);
       });
 
-      // Se todos ou nenhum estiverem marcados, equivale a "sem filtro" (Todos)
       if (marcados.length === 0 || marcados.length === checkboxes.length) {
         filtrosAtivos[colunaFiltroAtual] = new Set();
       } else {
@@ -1337,7 +1667,10 @@
         filtrosAtivos.evento.size > 0 ||
         filtrosAtivos.endereco.size > 0
       );
-      document.getElementById("btn-limpar-filtros").style.display = temFiltro ? "inline-flex" : "none";
+      const btnLimpar = document.getElementById("btn-limpar-filtros");
+      if (btnLimpar) {
+        btnLimpar.style.display = temFiltro ? "inline-flex" : "none";
+      }
 
       const trs = document.querySelectorAll("#agenda-tbody tr");
       trs.forEach((tr) => {
@@ -1366,7 +1699,7 @@
     }
 
     // =========================================================
-    // 7. MODAL DO DIA (EDITAR / APAGAR / ADICIONAR OUTRO)
+    // 6. MODAL DO DIA (EDITAR / APAGAR / ADICIONAR OUTRO)
     // =========================================================
     function abrirModalDia(linha) {
       modalDiaContext = {
@@ -1385,19 +1718,23 @@
       document.getElementById("modal-input-evento").value = linha.evento || "";
       document.getElementById("modal-input-endereco").value = linha.endereco || "";
 
-      // Preenche dropdown de eventos cadastrados
+      // Preenche dropdown com TODOS os eventos (novos + antigos)
       const selEv = document.getElementById("modal-select-evento");
       selEv.innerHTML = '<option value="">-- Selecione ou digite abaixo --</option>';
-      Object.entries(eventosCadastrados)
-        .sort((a, b) => (a[1].nome || "").localeCompare(b[1].nome || "", "pt-BR"))
-        .forEach(([id, item]) => {
-          const opt = document.createElement("option");
-          opt.value = id;
-          opt.textContent = `${item.hora ? item.hora + " • " : ""}${item.nome} (${item.endereco})`;
-          selEv.appendChild(opt);
-        });
 
-      // Mostra ou esconde botões conforme o modo
+      const todos = obterTodosEventosCombinados();
+      todos.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = `${item.source}::${item.id}`;
+        const partes = [];
+        if (item.hora) partes.push(item.hora);
+        if (item.nome) partes.push(item.nome);
+        let texto = partes.join(" • ");
+        if (item.endereco) texto += ` (${item.endereco})`;
+        opt.textContent = texto || "Item cadastrado";
+        selEv.appendChild(opt);
+      });
+
       document.getElementById("btn-modal-apagar").style.display = linha.tipo === "novo" ? "none" : "block";
       document.getElementById("btn-modal-add-extra").style.display = linha.tipo === "novo" ? "none" : "block";
 
@@ -1417,20 +1754,41 @@
 
       document.getElementById("btn-modal-apagar").style.display = "none";
       document.getElementById("btn-modal-add-extra").style.display = "none";
-      mostrarToast("Preencha o novo evento para este mesmo dia e toque em Salvar.");
+      mostrarToast("Preencha o novo evento para este dia e toque em Salvar.");
     }
 
     function selecionarEventoNoModal() {
-      const id = document.getElementById("modal-select-evento").value;
-      if (id && eventosCadastrados[id]) {
+      const valor = document.getElementById("modal-select-evento").value;
+      if (!valor) return;
+
+      const partes = valor.split("::");
+      const source = partes[0];
+      const id = partes.slice(1).join("::");
+
+      if (source === "eventos" && eventosCadastrados[id]) {
         const ev = eventosCadastrados[id];
-        document.getElementById("modal-input-hora").value = ev.hora || "";
+        if (ev.hora) document.getElementById("modal-input-hora").value = ev.hora;
         document.getElementById("modal-input-evento").value = ev.nome || "";
         document.getElementById("modal-input-endereco").value = ev.endereco || "";
+      } else if (source === "eventosEndereco" && eventosEnderecoLegado[id]) {
+        const ev = eventosEnderecoLegado[id];
+        document.getElementById("modal-input-evento").value = ev.nome || "";
+        document.getElementById("modal-input-endereco").value = ev.endereco || "";
+      } else if (source === "eventosHorario" && eventosHorarioLegado[id]) {
+        const ev = eventosHorarioLegado[id];
+        if (ev.hora) document.getElementById("modal-input-hora").value = ev.hora;
+        if (ev.nome && !document.getElementById("modal-input-evento").value) {
+          document.getElementById("modal-input-evento").value = ev.nome;
+        }
       }
     }
 
     function salvarLinhaDia() {
+      if (!db) {
+        mostrarToast("Sem conexão com o Firebase.");
+        return;
+      }
+
       const { chaveData, tipo, itemId } = modalDiaContext;
       if (!chaveData) return;
 
@@ -1444,12 +1802,14 @@
       }
 
       if (tipo === "recorrente" && itemId) {
-        // Salva exceção apenas para esta data sem alterar o cadastro global
         db.ref(`agenda/${chaveData}/overrides/${itemId}`).set({ hora, evento, endereco });
         mostrarToast("Alteração salva apenas para esta data!");
       } else if (tipo === "extra" && itemId) {
         db.ref(`agenda/${chaveData}/extras/${itemId}`).set({ hora, evento, endereco });
         mostrarToast("Evento atualizado na agenda!");
+      } else if (tipo === "legado") {
+        db.ref(`agenda/${chaveData}`).update({ hora, evento, endereco, legacyDeleted: false });
+        mostrarToast("Dia atualizado na agenda!");
       } else {
         db.ref(`agenda/${chaveData}/extras`).push({ hora, evento, endereco });
         mostrarToast("Evento adicionado na agenda!");
@@ -1459,18 +1819,25 @@
     }
 
     function apagarLinhaDia() {
+      if (!db) {
+        mostrarToast("Sem conexão com o Firebase.");
+        return;
+      }
+
       const { chaveData, tipo, itemId } = modalDiaContext;
-      if (!chaveData || !itemId) return;
+      if (!chaveData) return;
 
       const msg = tipo === "recorrente"
-        ? "Apagar este evento APENAS nesta data? (Ele continuará aparecendo nas outras datas do mês)."
+        ? "Apagar este evento APENAS nesta data? (Ele continuará aparecendo nas outras datas)."
         : "Apagar este evento desta data?";
 
       pedirConfirmacao(msg, () => {
-        if (tipo === "recorrente") {
+        if (tipo === "recorrente" && itemId) {
           db.ref(`agenda/${chaveData}/overrides/${itemId}`).set({ deleted: true });
-        } else if (tipo === "extra") {
+        } else if (tipo === "extra" && itemId) {
           db.ref(`agenda/${chaveData}/extras/${itemId}`).remove();
+        } else if (tipo === "legado") {
+          db.ref(`agenda/${chaveData}`).update({ hora: "", evento: "", endereco: "", legacyDeleted: true });
         }
         fecharModal("modal-dia");
         mostrarToast("Evento removido desta data.");
@@ -1478,7 +1845,7 @@
     }
 
     // =========================================================
-    // 8. CADASTRO UNIFICADO DE EVENTOS (ABA "EVENTOS")
+    // 7. CADASTRO UNIFICADO DE EVENTOS (COM SUPORTE AO LEGADO)
     // =========================================================
     function inicializarChipsDiasSemana() {
       document.querySelectorAll("#ev-dias-semana .day-chip").forEach((chip) => {
@@ -1499,7 +1866,7 @@
       return selecionados;
     }
 
-    function definirDiasSemanaSelecionados(dias = []) {
+    function definirDiasSemanaSelecionados(dias) {
       const lista = Array.isArray(dias) ? dias.map(Number) : [];
       document.querySelectorAll("#ev-dias-semana .day-chip").forEach((chip) => {
         const cb = chip.querySelector("input");
@@ -1510,7 +1877,13 @@
     }
 
     function salvarEventoUnificado() {
+      if (!db) {
+        mostrarToast("Sem conexão com o Firebase.");
+        return;
+      }
+
       const editId = document.getElementById("ev-edit-id").value.trim();
+      const editSource = document.getElementById("ev-edit-source").value.trim() || "eventos";
       const nome = document.getElementById("ev-nome").value.trim();
       const endereco = document.getElementById("ev-endereco").value.trim();
       const hora = document.getElementById("ev-hora").value.trim();
@@ -1523,9 +1896,14 @@
 
       const dados = { nome, endereco, hora, diasSemana };
 
-      if (editId) {
+      if (editId && editSource === "eventos") {
         db.ref(`eventos/${editId}`).set(dados);
         mostrarToast("Evento atualizado com sucesso!");
+      } else if (editId && (editSource === "eventosEndereco" || editSource === "eventosHorario")) {
+        // Migra o registro antigo para o novo formato unificado "eventos"
+        db.ref("eventos").push(dados);
+        db.ref(`${editSource}/${editId}`).remove();
+        mostrarToast("Evento salvo no novo formato unificado!");
       } else {
         db.ref("eventos").push(dados);
         mostrarToast("Evento cadastrado com sucesso!");
@@ -1534,14 +1912,19 @@
       cancelarEdicaoEvento();
     }
 
-    function editarEventoUnificado(id) {
-      const ev = eventosCadastrados[id];
+    function editarEvento(source, id) {
+      let ev = null;
+      if (source === "eventos") ev = eventosCadastrados[id];
+      else if (source === "eventosEndereco") ev = eventosEnderecoLegado[id];
+      else if (source === "eventosHorario") ev = eventosHorarioLegado[id];
+
       if (!ev) return;
 
       document.getElementById("ev-edit-id").value = id;
+      document.getElementById("ev-edit-source").value = source;
       document.getElementById("ev-nome").value = ev.nome || "";
       document.getElementById("ev-endereco").value = ev.endereco || "";
-      document.getElementById("ev-hora").value = ev.hora || "";
+      document.getElementById("ev-hora").value = ev.hora || "20:00";
       definirDiasSemanaSelecionados(ev.diasSemana || []);
 
       document.getElementById("form-evento-titulo").textContent = "✏️ Editar Evento";
@@ -1552,6 +1935,7 @@
 
     function cancelarEdicaoEvento() {
       document.getElementById("ev-edit-id").value = "";
+      document.getElementById("ev-edit-source").value = "eventos";
       document.getElementById("ev-nome").value = "";
       document.getElementById("ev-endereco").value = "";
       document.getElementById("ev-hora").value = "20:00";
@@ -1562,11 +1946,14 @@
       document.getElementById("btn-cancel-ev").style.display = "none";
     }
 
-    function excluirEventoUnificado(id) {
-      const ev = eventosCadastrados[id];
-      const nome = ev ? ev.nome : "este evento";
-      pedirConfirmacao(`Deseja apagar permanentemente "${nome}"?`, () => {
-        db.ref(`eventos/${id}`).remove();
+    function excluirEvento(source, id, nomeExibicao) {
+      if (!db) {
+        mostrarToast("Sem conexão com o Firebase.");
+        return;
+      }
+
+      pedirConfirmacao(`Deseja apagar permanentemente "${nomeExibicao}"?`, () => {
+        db.ref(`${source}/${id}`).remove();
         if (document.getElementById("ev-edit-id").value === id) {
           cancelarEdicaoEvento();
         }
@@ -1576,51 +1963,76 @@
 
     function renderizarListaEventos() {
       const container = document.getElementById("lista-eventos-unificados");
-      const entradas = Object.entries(eventosCadastrados).sort((a, b) => {
-        const compNome = (a[1].nome || "").localeCompare(b[1].nome || "", "pt-BR");
-        if (compNome !== 0) return compNome;
-        return (a[1].hora || "").localeCompare(b[1].hora || "");
-      });
+      if (!container) return;
 
-      if (entradas.length === 0) {
+      const todos = obterTodosEventosCombinados();
+
+      if (todos.length === 0) {
         container.innerHTML = '<p class="helper-text">Nenhum evento cadastrado ainda.</p>';
         return;
       }
 
       container.innerHTML = "";
-      entradas.forEach(([id, item]) => {
-        const dias = Array.isArray(item.diasSemana) ? item.diasSemana.map(Number).sort((a, b) => a - b) : [];
-        const tagsHtml = dias.length > 0
-          ? dias.map((d) => `<span class="day-tag">${DIAS_SEMANA[d]}</span>`).join("")
-          : '<span class="day-tag manual">Apenas uso manual</span>';
+      todos.forEach((item) => {
+        let tagsHtml = "";
+
+        if (item.source === "eventos") {
+          const dias = item.diasSemana.slice().sort((a, b) => a - b);
+          tagsHtml = dias.length > 0
+            ? dias.map((d) => `<span class="day-tag">${DIAS_SEMANA[d]}</span>`).join("")
+            : '<span class="day-tag manual">Apenas uso manual</span>';
+        } else if (item.source === "eventosEndereco") {
+          tagsHtml = '<span class="day-tag legacy">Cadastro antigo (Endereço) • Toque em Editar para unificar</span>';
+        } else if (item.source === "eventosHorario") {
+          tagsHtml = '<span class="day-tag legacy">Cadastro antigo (Horário) • Toque em Editar para unificar</span>';
+        }
 
         const div = document.createElement("div");
         div.className = "saved-item";
-        div.innerHTML = `
-          <div class="saved-item-top">
-            <div class="saved-item-info">
-              <strong>${escapeHtml(item.nome || "")}</strong>
-              <div class="saved-item-meta">
-                ${item.hora ? `⏰ <b>${escapeHtml(item.hora)}</b><br>` : ""}
-                ${item.endereco ? `📍 ${escapeHtml(item.endereco)}` : ""}
-              </div>
-              <div class="saved-days-tags">${tagsHtml}</div>
+
+        const top = document.createElement("div");
+        top.className = "saved-item-top";
+        top.innerHTML = `
+          <div class="saved-item-info">
+            <strong>${escapeHtml(item.nome || "")}</strong>
+            <div class="saved-item-meta">
+              ${item.hora ? `⏰ <b>${escapeHtml(item.hora)}</b><br>` : ""}
+              ${item.endereco ? `📍 ${escapeHtml(item.endereco)}` : ""}
             </div>
-          </div>
-          <div class="saved-item-actions">
-            <button class="btn-edit-small" onclick="editarEventoUnificado('${id}')">✏️ Editar</button>
-            <button class="btn-del" onclick="excluirEventoUnificado('${id}')">🗑️ Apagar</button>
+            <div class="saved-days-tags">${tagsHtml}</div>
           </div>
         `;
+
+        const actions = document.createElement("div");
+        actions.className = "saved-item-actions";
+
+        const btnEdit = document.createElement("button");
+        btnEdit.className = "btn-edit-small";
+        btnEdit.type = "button";
+        btnEdit.textContent = "✏️ Editar";
+        btnEdit.onclick = () => editarEvento(item.source, item.id);
+
+        const btnDel = document.createElement("button");
+        btnDel.className = "btn-del";
+        btnDel.type = "button";
+        btnDel.textContent = "🗑️ Apagar";
+        btnDel.onclick = () => excluirEvento(item.source, item.id, item.nome || "este evento");
+
+        actions.appendChild(btnEdit);
+        actions.appendChild(btnDel);
+
+        div.appendChild(top);
+        div.appendChild(actions);
         container.appendChild(div);
       });
     }
 
     // =========================================================
-    // 9. TELEFONES DE CONTATO
+    // 8. TELEFONES DE CONTATO
     // =========================================================
     function renderizarTelefones() {
       const div = document.getElementById("phones-display");
+      if (!div) return;
       div.innerHTML = `
         <div class="phone-pill">${escapeHtml(telefonesContato.tel1 || "")}</div>
         <div class="phone-pill">${escapeHtml(telefonesContato.tel2 || "")}</div>
@@ -1636,17 +2048,21 @@
     function salvarTelefones() {
       const tel1 = document.getElementById("tel-1").value.trim();
       const tel2 = document.getElementById("tel-2").value.trim();
-      db.ref("telefones").set({ tel1, tel2 });
+      telefonesContato = { tel1, tel2 };
+      renderizarTelefones();
+      if (db) {
+        db.ref("telefones").set({ tel1, tel2 });
+      }
       fecharModal("modal-telefones");
       mostrarToast("Telefones salvos!");
     }
 
     // =========================================================
-    // 10. COMPARTILHAR / BAIXAR IMAGEM LIMPA PARA WHATSAPP
+    // 9. COMPARTILHAR / BAIXAR IMAGEM LIMPA PARA WHATSAPP
     // =========================================================
     async function compartilharImagem() {
       const exportDiv = document.getElementById("export-container");
-      const nomeMes = NOMES_MESES[mesAtual];
+      const nomeMes = NOMES_MESES[mesAtual] || "";
       const linhasPreenchidas = obterLinhasDoMes().filter((l) => !l.vazio);
 
       if (linhasPreenchidas.length === 0) {
@@ -1674,10 +2090,10 @@
         </div>
         <table style="width:100%; border-collapse:collapse; font-size:13px; table-layout:fixed;">
           <colgroup>
-            <col style="width:19%;">
-            <col style="width:14%;">
+            <col style="width:20%;">
+            <col style="width:15%;">
             <col style="width:26%;">
-            <col style="width:41%;">
+            <col style="width:39%;">
           </colgroup>
           <thead>
             <tr style="background:#1e4e79; color:#ffffff;">
@@ -1708,6 +2124,11 @@
         });
 
         canvas.toBlob(async (blob) => {
+          if (!blob) {
+            mostrarToast("Erro ao criar a imagem.");
+            return;
+          }
+
           const fileName = `escala-visitas-${nomeMes.toLowerCase()}-${anoAtual}.png`;
           const file = new File([blob], fileName, { type: "image/png" });
 
@@ -1719,7 +2140,7 @@
               });
               return;
             } catch (err) {
-              // Se cancelar compartilhamento, baixa normalmente
+              // Se cancelar compartilhamento, segue para download
             }
           }
 
@@ -1731,11 +2152,12 @@
         }, "image/png");
       } catch (e) {
         mostrarToast("Não foi possível gerar a imagem agora.");
+        console.error(e);
       }
     }
 
     // =========================================================
-    // 11. NAVEGAÇÃO, TEMAS, TOAST E CONFIRMAÇÃO
+    // 10. NAVEGAÇÃO, TEMAS, TOAST E CONFIRMAÇÃO
     // =========================================================
     function mudarAba(aba) {
       document.querySelectorAll(".view-section").forEach((el) => el.classList.remove("active"));
@@ -1751,18 +2173,27 @@
       const atual = html.getAttribute("data-theme");
       const proximo = atual === "claro" ? "escuro" : "claro";
       html.setAttribute("data-theme", proximo);
-      localStorage.setItem("visitas-tema", proximo);
+      try {
+        localStorage.setItem("visitas-tema", proximo);
+      } catch (e) {}
       document.getElementById("btn-theme").textContent = proximo === "claro" ? "🌙 Tema" : "☀️ Tema";
     }
 
     function carregarTemaSalvo() {
-      const salvo = localStorage.getItem("visitas-tema") || "claro";
+      let salvo = "claro";
+      try {
+        salvo = localStorage.getItem("visitas-tema") || "claro";
+      } catch (e) {}
       document.documentElement.setAttribute("data-theme", salvo);
-      document.getElementById("btn-theme").textContent = salvo === "claro" ? "🌙 Tema" : "☀️ Tema";
+      const btn = document.getElementById("btn-theme");
+      if (btn) {
+        btn.textContent = salvo === "claro" ? "🌙 Tema" : "☀️ Tema";
+      }
     }
 
     function fecharModal(id) {
-      document.getElementById(id).classList.remove("open");
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
     }
 
     function fecharModalSeFundo(event, id) {
@@ -1774,6 +2205,7 @@
     let toastTimer = null;
     function mostrarToast(msg) {
       const el = document.getElementById("toast-msg");
+      if (!el) return;
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
@@ -1786,62 +2218,54 @@
       document.getElementById("modal-confirm").classList.add("open");
     }
 
-    document.getElementById("btn-confirm-yes").addEventListener("click", () => {
-      if (typeof confirmCallback === "function") {
-        const fn = confirmCallback;
-        confirmCallback = null;
-        fecharModal("modal-confirm");
-        fn();
-      }
-    });
-
     function escapeHtml(text) {
       const div = document.createElement("div");
-      div.textContent = text;
+      div.textContent = String(text || "");
       return div.innerHTML;
     }
 
     // =========================================================
-    // 12. PWA INSTALÁVEL EM ARQUIVO ÚNICO (MANIFEST + SW)
+    // 11. PWA INSTALÁVEL EM ARQUIVO ÚNICO (MANIFEST + SW)
     // =========================================================
-    let deferredPrompt = null;
-
     function configurarPWA() {
-      const manifestObj = {
-        name: "Escala de atendimento a Reunião de enfermos",
-        short_name: "Visitas",
-        start_url: ".",
-        display: "standalone",
-        background_color: "#1e4e79",
-        theme_color: "#1e4e79",
-        icons: [
-          {
-            src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
-              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#1e4e79"/><text x="96" y="122" font-size="96" text-anchor="middle" fill="#ffffff" font-family="Arial">📅</text></svg>'
-            ),
-            sizes: "192x192",
-            type: "image/svg+xml"
-          }
-        ]
-      };
+      try {
+        const manifestObj = {
+          name: "Escala de atendimento a Reunião de enfermos",
+          short_name: "Visitas",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#1e4e79",
+          theme_color: "#1e4e79",
+          icons: [
+            {
+              src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#1e4e79"/><text x="96" y="122" font-size="96" text-anchor="middle" fill="#ffffff" font-family="Arial">📅</text></svg>'
+              ),
+              sizes: "192x192",
+              type: "image/svg+xml"
+            }
+          ]
+        };
 
-      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
-      document.getElementById("manifest-link").href = URL.createObjectURL(manifestBlob);
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
+        document.getElementById("manifest-link").href = URL.createObjectURL(manifestBlob);
 
-      if ("serviceWorker" in navigator) {
-        const swCode = `
-          self.addEventListener('install', e => self.skipWaiting());
-          self.addEventListener('activate', e => self.clients.claim());
-          self.addEventListener('fetch', e => {});
-        `;
-        const swBlob = new Blob([swCode], { type: "application/javascript" });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-      }
+        if ("serviceWorker" in navigator) {
+          const swCode = `
+            self.addEventListener('install', function(e) { self.skipWaiting(); });
+            self.addEventListener('activate', function(e) { self.clients.claim(); });
+            self.addEventListener('fetch', function(e) {});
+          `;
+          const swBlob = new Blob([swCode], { type: "application/javascript" });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (e) {}
 
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        document.getElementById("btn-install-pwa").style.display = "inline-flex";
+        const btn = document.getElementById("btn-install-pwa");
+        if (btn) btn.style.display = "inline-flex";
       });
     }
 
@@ -1858,12 +2282,35 @@
       }
     }
 
-    // INICIALIZAÇÃO GERAL
-    carregarTemaSalvo();
-    inicializarDataAtual();
-    inicializarChipsDiasSemana();
-    conectarFirebase();
-    configurarPWA();
+    // =========================================================
+    // 12. INICIALIZAÇÃO SEGURA APÓS DOM PRONTO
+    // =========================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      carregarTemaSalvo();
+
+      // Carrega imediatamente os meses, tabela e telefones padrão (sem depender do Firebase)
+      inicializarDataAtual();
+      renderizarTabela();
+      renderizarTelefones();
+      inicializarChipsDiasSemana();
+
+      // Botão de confirmação do modal
+      const btnConfirmYes = document.getElementById("btn-confirm-yes");
+      if (btnConfirmYes) {
+        btnConfirmYes.addEventListener("click", () => {
+          if (typeof confirmCallback === "function") {
+            const fn = confirmCallback;
+            confirmCallback = null;
+            fecharModal("modal-confirm");
+            fn();
+          }
+        });
+      }
+
+      // Conecta ao Firebase e configura PWA
+      conectarFirebase();
+      configurarPWA();
+    });
   </script>
 </body>
 </html>
