@@ -703,7 +703,129 @@
       cursor: pointer;
     }
 
-    /* NAVEGAÇÃO INFERIOR FIXA (2 ABAS GRANDES) */
+    /* SEÇÃO CCB (PALETA CINZA SÓBRIA DA CONGREGAÇÃO CRISTÃ NO BRASIL) */
+    :root {
+      --ccb-bg-card: #ffffff;
+      --ccb-bg-card-hover: #f3f4f6;
+      --ccb-border: #d1d5db;
+      --ccb-accent: #4a4d50;
+      --ccb-icon-bg: #e5e7eb;
+      --ccb-title: #2f3337;
+      --ccb-desc: #58595b;
+      --ccb-action: #4a4d50;
+      --ccb-header-accent: #4a4d50;
+      --ccb-header-border: #d1d5db;
+    }
+
+    [data-theme="escuro"] {
+      --ccb-bg-card: #2b3035;
+      --ccb-bg-card-hover: #3a4046;
+      --ccb-border: #4a5056;
+      --ccb-accent: #9ca3af;
+      --ccb-icon-bg: #1f2428;
+      --ccb-title: #f3f4f6;
+      --ccb-desc: #cbd5e1;
+      --ccb-action: #e5e7eb;
+      --ccb-header-accent: #e5e7eb;
+      --ccb-header-border: #4a5056;
+    }
+
+    .ccb-header-box {
+      background-color: var(--ccb-bg-card);
+      border: 1px solid var(--ccb-header-border);
+      border-left: 6px solid var(--ccb-header-accent);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      text-align: left;
+    }
+
+    .ccb-header-box h2 {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ccb-title);
+      margin-bottom: 4px;
+    }
+
+    .ccb-header-box p {
+      font-size: 14px;
+      color: var(--ccb-desc);
+      line-height: 1.4;
+    }
+
+    .ccb-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ccb-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background-color: var(--ccb-bg-card);
+      border: 1.5px solid var(--ccb-border);
+      border-left: 6px solid var(--ccb-accent);
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-decoration: none;
+      text-align: left;
+      box-shadow: var(--shadow);
+      transition: background-color 0.15s, transform 0.12s;
+    }
+
+    .ccb-card:hover {
+      background-color: var(--ccb-bg-card-hover);
+    }
+
+    .ccb-card:active {
+      transform: scale(0.985);
+      background-color: var(--ccb-bg-card-hover);
+    }
+
+    .ccb-card-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background-color: var(--ccb-icon-bg);
+      color: var(--ccb-title);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .ccb-card-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ccb-card-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ccb-title);
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+
+    .ccb-card-desc {
+      font-size: 14px;
+      color: var(--ccb-desc);
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+
+    .ccb-card-action {
+      display: inline-block;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ccb-action);
+      letter-spacing: 0.2px;
+    }
+
+    /* NAVEGAÇÃO INFERIOR FIXA (ABAS GRANDES E PROPORCIONAIS) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -718,16 +840,17 @@
 
     .nav-item {
       flex: 1;
-      padding: 12px 6px;
+      padding: 12px 4px;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 3px;
       cursor: pointer;
     }
 
@@ -1020,9 +1143,46 @@
       </div>
     </section>
 
+    <!-- TELA 3: LINKS OFICIAIS CCB -->
+    <section id="view-ccb" class="view-section">
+      <div class="ccb-header-box">
+        <h2>🏛️ Congregação Cristã no Brasil</h2>
+        <p>Acesso rápido aos canais e páginas oficiais. Toque em um cartão para abrir.</p>
+      </div>
+
+      <div class="ccb-cards-list">
+        <a class="ccb-card" href="https://congregacaocristanobrasil.org.br/relatorio" target="_blank" rel="noopener noreferrer">
+          <div class="ccb-card-icon">📄</div>
+          <div class="ccb-card-content">
+            <div class="ccb-card-title">Relatório CCB</div>
+            <div class="ccb-card-desc">Acesse o relatório oficial da Congregação Cristã no Brasil</div>
+            <span class="ccb-card-action">Abrir link →</span>
+          </div>
+        </a>
+
+        <a class="ccb-card" href="https://www.youtube.com/@Congrega%C3%A7%C3%A3oCrist%C3%A3noBrasil" target="_blank" rel="noopener noreferrer">
+          <div class="ccb-card-icon">📺</div>
+          <div class="ccb-card-content">
+            <div class="ccb-card-title">Cultos On-line</div>
+            <div class="ccb-card-desc">Acompanhe os cultos e transmissões pelo canal oficial no YouTube</div>
+            <span class="ccb-card-action">Abrir link →</span>
+          </div>
+        </a>
+
+        <a class="ccb-card" href="https://congregacaocristanobrasil.org.br/" target="_blank" rel="noopener noreferrer">
+          <div class="ccb-card-icon">🌐</div>
+          <div class="ccb-card-content">
+            <div class="ccb-card-title">CCB - Site</div>
+            <div class="ccb-card-desc">Visite o portal oficial da Congregação Cristã no Brasil</div>
+            <span class="ccb-card-action">Abrir link →</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
   </main>
 
-  <!-- BARRA DE NAVEGAÇÃO INFERIOR (2 ABAS GRANDES) -->
+  <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home" type="button" onclick="mudarAba('home')">
       <span class="nav-icon">📅</span>
@@ -1031,6 +1191,10 @@
     <button class="nav-item" id="nav-eventos" type="button" onclick="mudarAba('eventos')">
       <span class="nav-icon">📍</span>
       <span>Eventos</span>
+    </button>
+    <button class="nav-item" id="nav-ccb" type="button" onclick="mudarAba('ccb')">
+      <span class="nav-icon">🏛️</span>
+      <span>CCB</span>
     </button>
   </nav>
 
