@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Escala de Atendimento - Reunião de Enfermos</title>
+  <title>Escala de atendimento a Reunião de enfermos</title>
   <meta name="theme-color" content="#1e4e79">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -32,6 +32,7 @@
       --primary: #1e4e79;
       --primary-light: #e0f2fe;
       --accent-green: #15803d;
+      --accent-amber: #b45309;
       --accent-red: #dc2626;
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
     }
@@ -50,6 +51,7 @@
       --primary: #38bdf8;
       --primary-light: #1e3a5f;
       --accent-green: #16a34a;
+      --accent-amber: #d97706;
       --accent-red: #ef4444;
       --shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
     }
@@ -65,7 +67,7 @@
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
       background-color: var(--bg-body);
       color: var(--text-main);
-      padding-bottom: 86px;
+      padding-bottom: 88px;
       transition: background-color 0.2s, color 0.2s;
     }
 
@@ -77,7 +79,7 @@
       background-color: var(--bg-header);
       color: var(--text-header);
       padding: 12px 12px 10px 12px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
     }
 
     .header-top-row {
@@ -107,11 +109,11 @@
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 8px;
-      padding: 6px 9px;
+      padding: 6px 10px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 4px;
     }
@@ -150,7 +152,7 @@
 
     .selector-group select {
       width: 100%;
-      padding: 8px 10px;
+      padding: 9px 10px;
       border-radius: 8px;
       border: none;
       font-size: 15px;
@@ -166,7 +168,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
     /* CONTEÚDO PRINCIPAL */
@@ -197,7 +199,7 @@
     .btn-action {
       border: none;
       border-radius: 10px;
-      padding: 11px 14px;
+      padding: 12px 14px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -209,6 +211,10 @@
       box-shadow: var(--shadow);
     }
 
+    .btn-action:active {
+      transform: scale(0.98);
+    }
+
     .btn-share {
       background-color: var(--accent-green);
       flex: 1;
@@ -216,7 +222,7 @@
 
     .btn-clear-filters {
       background-color: #64748b;
-      padding: 11px 12px;
+      padding: 12px 12px;
       font-size: 13px;
       display: none;
     }
@@ -237,8 +243,8 @@
     }
 
     /* Proporções otimizadas para tela de celular */
-    col.c-data { width: 21%; }
-    col.c-hora { width: 17%; }
+    col.c-data { width: 22%; }
+    col.c-hora { width: 16%; }
     col.c-ev   { width: 27%; }
     col.c-end  { width: 35%; }
 
@@ -263,21 +269,24 @@
       padding-left: 2px;
     }
 
-    /* Filtros discretos nas 4 colunas */
+    /* Filtros discretos com seta (<select>) nas 4 colunas */
     .col-filter {
       width: 100%;
-      padding: 4px 5px;
+      padding: 4px 3px;
       font-size: 11px;
+      font-weight: 600;
       border-radius: 5px;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      background-color: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background-color: rgba(255, 255, 255, 0.18);
       color: #ffffff;
       text-align: left;
       outline: none;
+      cursor: pointer;
     }
 
-    .col-filter::placeholder {
-      color: rgba(255, 255, 255, 0.72);
+    .col-filter option {
+      background-color: #ffffff;
+      color: #0f172a;
     }
 
     .col-filter:focus {
@@ -301,6 +310,10 @@
 
     tbody tr:active {
       background-color: var(--primary-light);
+    }
+
+    tbody tr.row-weekend .cell-date {
+      color: var(--primary);
     }
 
     tbody td {
@@ -333,13 +346,10 @@
       text-transform: lowercase;
     }
 
-    .row-weekend .cell-date {
-      color: var(--primary);
-    }
-
     .cell-hora {
       font-weight: 700;
       font-size: 13px;
+      white-space: nowrap;
     }
 
     .cell-evento {
@@ -356,6 +366,18 @@
       font-style: italic;
       font-size: 12px;
       opacity: 0.65;
+    }
+
+    .badge-origem {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background-color: var(--primary-light);
+      color: var(--primary);
+      margin-left: 3px;
+      vertical-align: middle;
     }
 
     /* RODAPÉ DE TELEFONES */
@@ -384,7 +406,7 @@
       background: transparent;
       border: 1px solid var(--border-color);
       color: var(--primary);
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 700;
@@ -400,17 +422,15 @@
     .phone-pill {
       background-color: var(--accent-green);
       color: #ffffff;
-      padding: 10px 8px;
+      padding: 11px 8px;
       border-radius: 9px;
       font-size: 13px;
       font-weight: 700;
       text-align: center;
-      text-decoration: none;
-      display: block;
       word-break: break-word;
     }
 
-    /* TELAS DE CADASTRO (PRÁTICAS PARA IDOSOS) */
+    /* TELA UNIFICADA DE EVENTOS */
     .card-box {
       background-color: var(--bg-card);
       border-radius: 14px;
@@ -467,7 +487,46 @@
       border-color: var(--primary);
     }
 
+    /* Chips clicáveis para dias da semana */
+    .weekdays-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .day-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 4px;
+      border-radius: 10px;
+      border: 2px solid var(--border-color);
+      background-color: var(--input-bg);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+
+    .day-chip input {
+      display: none;
+    }
+
+    .day-chip.selected {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .form-buttons-row {
+      display: flex;
+      gap: 10px;
+    }
+
     .btn-save-big {
+      flex: 2;
       width: 100%;
       padding: 14px;
       font-size: 16px;
@@ -479,6 +538,19 @@
       cursor: pointer;
     }
 
+    .btn-cancel-edit {
+      flex: 1;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      background-color: #64748b;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      display: none;
+    }
+
     .saved-list {
       display: flex;
       flex-direction: column;
@@ -487,25 +559,76 @@
 
     .saved-item {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      gap: 8px;
       padding: 12px;
-      border-radius: 10px;
+      border-radius: 12px;
       background-color: var(--bg-row-even);
       border: 1px solid var(--border-color);
       text-align: left;
+    }
+
+    .saved-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .saved-item-info {
+      flex: 1;
     }
 
     .saved-item-info strong {
       display: block;
       font-size: 16px;
       margin-bottom: 3px;
+      color: var(--text-main);
     }
 
-    .saved-item-info span {
+    .saved-item-meta {
       font-size: 14px;
       color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .saved-days-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .day-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .day-tag.manual {
+      background-color: transparent;
+      border: 1px dashed var(--border-color);
+      color: var(--text-muted);
+    }
+
+    .saved-item-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .btn-edit-small {
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .btn-del {
@@ -513,14 +636,13 @@
       color: #ffffff;
       border: none;
       border-radius: 8px;
-      padding: 10px 12px;
+      padding: 8px 14px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
-    /* NAVEGAÇÃO INFERIOR FIXA (BOTÕES GRANDES) */
+    /* NAVEGAÇÃO INFERIOR FIXA (2 ABAS GRANDES) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -535,16 +657,16 @@
 
     .nav-item {
       flex: 1;
-      padding: 10px 4px;
+      padding: 12px 6px;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 800;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      gap: 8px;
       cursor: pointer;
     }
 
@@ -556,9 +678,10 @@
     .nav-item.active {
       color: var(--primary);
       background-color: var(--primary-light);
+      border-top: 3px solid var(--primary);
     }
 
-    /* MODAL DE EDIÇÃO DO DIA (SIMPLES E GRANDE) */
+    /* MODAIS GRANDES E SIMPLES */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -576,12 +699,12 @@
     .modal-sheet {
       background-color: var(--bg-card);
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       border-radius: 18px 18px 0 0;
       padding: 18px 16px 24px 16px;
       max-height: 92vh;
       overflow-y: auto;
-      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.35);
     }
 
     .modal-header {
@@ -610,28 +733,23 @@
       cursor: pointer;
     }
 
-    .quick-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .chip-btn {
-      background-color: var(--primary-light);
-      color: var(--text-main);
-      border: 1px solid var(--primary);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 700;
+    .btn-add-extra {
+      width: 100%;
+      margin-top: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 800;
+      background-color: var(--accent-amber);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
       cursor: pointer;
     }
 
     .modal-buttons {
       display: flex;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 14px;
     }
 
     .btn-clear-day {
@@ -646,12 +764,35 @@
       flex: 1;
     }
 
+    /* TOAST / MENSAGEM NA TELA (SEM ALERT) */
+    #toast-msg {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      z-index: 300;
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    #toast-msg.show {
+      display: block;
+    }
+
     /* ÁREA OCULTA PARA GERAR IMAGEM LIMPA SEM FILTROS */
     #export-container {
       position: fixed;
       left: -9999px;
       top: 0;
-      width: 540px;
+      width: 560px;
       background: #ffffff;
       color: #0f172a;
       padding: 20px 14px;
@@ -660,6 +801,9 @@
   </style>
 </head>
 <body>
+
+  <!-- MENSAGEM RÁPIDA (SUBSTITUI ALERT) -->
+  <div id="toast-msg"></div>
 
   <!-- TOPO CONGELADO -->
   <header class="sticky-header">
@@ -716,19 +860,27 @@
             <tr>
               <th>
                 <span class="th-title">Data</span>
-                <input type="text" id="filter-data" class="col-filter" placeholder="Filtrar..." oninput="aplicarFiltros()">
+                <select id="filter-data" class="col-filter" onchange="aplicarFiltros()">
+                  <option value="">Todos</option>
+                </select>
               </th>
               <th>
                 <span class="th-title">Hora</span>
-                <input type="text" id="filter-hora" class="col-filter" placeholder="Filtrar..." oninput="aplicarFiltros()">
+                <select id="filter-hora" class="col-filter" onchange="aplicarFiltros()">
+                  <option value="">Todos</option>
+                </select>
               </th>
               <th>
                 <span class="th-title">Evento</span>
-                <input type="text" id="filter-evento" class="col-filter" placeholder="Filtrar..." oninput="aplicarFiltros()">
+                <select id="filter-evento" class="col-filter" onchange="aplicarFiltros()">
+                  <option value="">Todos</option>
+                </select>
               </th>
               <th>
                 <span class="th-title">Endereço</span>
-                <input type="text" id="filter-endereco" class="col-filter" placeholder="Filtrar..." oninput="aplicarFiltros()">
+                <select id="filter-endereco" class="col-filter" onchange="aplicarFiltros()">
+                  <option value="">Todos</option>
+                </select>
               </th>
             </tr>
           </thead>
@@ -750,83 +902,73 @@
       </div>
     </section>
 
-    <!-- TELA 2: CADASTRO DE EVENTOS COM ENDEREÇO -->
-    <section id="view-cad-endereco" class="view-section">
+    <!-- TELA 2: CADASTRO UNIFICADO DE EVENTOS -->
+    <section id="view-eventos" class="view-section">
       <div class="card-box">
-        <h2>📍 Cadastrar Evento e Endereço</h2>
+        <h2 id="form-evento-titulo">➕ Cadastrar Evento</h2>
         <p class="helper-text">
-          Cadastre aqui o nome da pessoa ou reunião e o endereço. Depois, basta escolher o nome na agenda que o endereço entra sozinho!
+          Preencha o nome, horário e endereço. Se marcar um ou mais <strong>dias da semana</strong>, o evento entrará sozinho na agenda de todos os meses! Se não marcar nenhum dia, ficará disponível para uso manual.
         </p>
 
+        <input type="hidden" id="ev-edit-id" value="">
+
         <div class="form-field">
-          <label for="cad-ev-nome">Nome do Evento / Pessoa</label>
-          <input type="text" id="cad-ev-nome" placeholder="Ex: Dona Maria ou Reunião">
+          <label for="ev-nome">Nome do Evento / Pessoa</label>
+          <input type="text" id="ev-nome" placeholder="Ex: Dona Maria ou Reunião">
         </div>
 
         <div class="form-field">
-          <label for="cad-ev-end">Endereço Completo</label>
-          <input type="text" id="cad-ev-end" placeholder="Ex: Rua Nascer do Sol, 517">
+          <label for="ev-endereco">Endereço / Local completo</label>
+          <input type="text" id="ev-endereco" placeholder="Ex: Rua Nascer do Sol, 517">
         </div>
 
-        <button class="btn-save-big" onclick="salvarEventoEndereco()">✅ Salvar Evento e Endereço</button>
+        <div class="form-field">
+          <label for="ev-hora">Horário</label>
+          <input type="time" id="ev-hora" value="20:00">
+        </div>
+
+        <div class="form-field">
+          <label>Dia(s) da semana (preenchimento automático):</label>
+          <div class="weekdays-grid" id="ev-dias-semana">
+            <label class="day-chip" data-day="0"><input type="checkbox" value="0">dom</label>
+            <label class="day-chip" data-day="1"><input type="checkbox" value="1">seg</label>
+            <label class="day-chip" data-day="2"><input type="checkbox" value="2">ter</label>
+            <label class="day-chip" data-day="3"><input type="checkbox" value="3">qua</label>
+            <label class="day-chip" data-day="4"><input type="checkbox" value="4">qui</label>
+            <label class="day-chip" data-day="5"><input type="checkbox" value="5">sex</label>
+            <label class="day-chip" data-day="6"><input type="checkbox" value="6">sáb</label>
+          </div>
+        </div>
+
+        <div class="form-buttons-row">
+          <button class="btn-cancel-edit" id="btn-cancel-ev" onclick="cancelarEdicaoEvento()">Cancelar</button>
+          <button class="btn-save-big" id="btn-save-ev" onclick="salvarEventoUnificado()">✅ Salvar Evento</button>
+        </div>
       </div>
 
       <div class="card-box">
         <h2>📋 Eventos Cadastrados</h2>
-        <div class="saved-list" id="lista-eventos-endereco">
-          <p class="helper-text">Nenhum cadastro ainda.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- TELA 3: CADASTRO DE EVENTOS COM HORÁRIO -->
-    <section id="view-cad-horario" class="view-section">
-      <div class="card-box">
-        <h2>⏰ Cadastrar Evento com Horário</h2>
-        <p class="helper-text">
-          Cadastre os horários mais usados (ou evento com horário fixo) para preencher a agenda com apenas um toque.
-        </p>
-
-        <div class="form-field">
-          <label for="cad-hr-hora">Horário</label>
-          <input type="time" id="cad-hr-hora" value="20:00">
-        </div>
-
-        <div class="form-field">
-          <label for="cad-hr-nome">Nome do Evento (Opcional)</label>
-          <input type="text" id="cad-hr-nome" placeholder="Ex: Visita Noturna (ou deixe em branco)">
-        </div>
-
-        <button class="btn-save-big" onclick="salvarEventoHorario()">✅ Salvar Horário</button>
-      </div>
-
-      <div class="card-box">
-        <h2>📋 Horários Cadastrados</h2>
-        <div class="saved-list" id="lista-eventos-horario">
-          <p class="helper-text">Nenhum horário cadastrado ainda.</p>
+        <div class="saved-list" id="lista-eventos-unificados">
+          <p class="helper-text">Nenhum evento cadastrado ainda.</p>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
+  <!-- BARRA DE NAVEGAÇÃO INFERIOR (2 ABAS GRANDES) -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="mudarAba('home')">
       <span class="nav-icon">📅</span>
       <span>Agenda</span>
     </button>
-    <button class="nav-item" id="nav-cad-endereco" onclick="mudarAba('cad-endereco')">
-      <span class="nav-icon">📍</span>
-      <span>Eventos/End.</span>
-    </button>
-    <button class="nav-item" id="nav-cad-horario" onclick="mudarAba('cad-horario')">
-      <span class="nav-icon">⏰</span>
-      <span>Horários</span>
+    <button class="nav-item" id="nav-eventos" onclick="mudarAba('eventos')">
+      <span class="nav-icon">📋</span>
+      <span>Eventos</span>
     </button>
   </nav>
 
-  <!-- MODAL PARA PREENCHER UM DIA DA AGENDA -->
+  <!-- MODAL PARA EDITAR OU ADICIONAR EVENTO EM UMA DATA -->
   <div class="modal-backdrop" id="modal-dia" onclick="fecharModalSeFundo(event, 'modal-dia')">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -835,15 +977,10 @@
       </div>
 
       <div class="form-field">
-        <label>1. Escolha um Evento Cadastrado (preenche endereço automático):</label>
+        <label for="modal-select-evento">Escolher evento cadastrado (preenche hora e endereço):</label>
         <select id="modal-select-evento" onchange="selecionarEventoNoModal()">
           <option value="">-- Selecione ou digite abaixo --</option>
         </select>
-      </div>
-
-      <div class="form-field">
-        <label>2. Escolha um Horário Cadastrado:</label>
-        <div class="quick-chips" id="modal-chips-horarios"></div>
       </div>
 
       <div class="form-field">
@@ -853,7 +990,7 @@
 
       <div class="form-field">
         <label for="modal-input-evento">Evento / Nome:</label>
-        <input type="text" id="modal-input-evento" placeholder="Digite ou selecione acima">
+        <input type="text" id="modal-input-evento" placeholder="Ex: Dona Maria">
       </div>
 
       <div class="form-field">
@@ -862,9 +999,13 @@
       </div>
 
       <div class="modal-buttons">
-        <button class="btn-clear-day" onclick="limparDia()">🗑️ Apagar Dia</button>
-        <button class="btn-save-big" style="flex: 2;" onclick="salvarDia()">✅ Salvar na Agenda</button>
+        <button class="btn-clear-day" id="btn-modal-apagar" onclick="apagarLinhaDia()">🗑️ Apagar</button>
+        <button class="btn-save-big" style="flex: 2;" onclick="salvarLinhaDia()">✅ Salvar na Agenda</button>
       </div>
+
+      <button class="btn-add-extra" id="btn-modal-add-extra" onclick="prepararNovoEventoMesmoDia()">
+        ➕ Adicionar outro evento neste dia
+      </button>
     </div>
   </div>
 
@@ -887,6 +1028,21 @@
       </div>
 
       <button class="btn-save-big" onclick="salvarTelefones()">✅ Salvar Telefones</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO (SUBSTITUI CONFIRM) -->
+  <div class="modal-backdrop" id="modal-confirm" onclick="fecharModalSeFundo(event, 'modal-confirm')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Confirmar Ação</h3>
+        <button class="btn-close-modal" onclick="fecharModal('modal-confirm')">Fechar ✖</button>
+      </div>
+      <p id="confirm-text" class="helper-text" style="font-size: 16px; color: var(--text-main); font-weight: 600;"></p>
+      <div class="modal-buttons">
+        <button class="btn-cancel-edit" style="display: block;" onclick="fecharModal('modal-confirm')">Cancelar</button>
+        <button class="btn-clear-day" id="btn-confirm-yes">Sim, apagar</button>
+      </div>
     </div>
   </div>
 
@@ -914,15 +1070,31 @@
 
     let mesAtual = 11; // 0 = Jan, 11 = Dez
     let anoAtual = 2026;
-    let diaSelecionadoKey = null;
 
-    let dadosAgenda = {};         // { "2026-12-01": { hora, evento, endereco } }
-    let eventosEndereco = {};     // { id: { nome, endereco } }
-    let eventosHorario = {};      // { id: { hora, nome } }
+    // Estrutura no Firebase:
+    // eventos/{id}: { nome, endereco, hora, diasSemana: [0..6] }
+    // agenda/{YYYY-MM-DD}: {
+    //   extras: { pushId: { hora, evento, endereco } },
+    //   overrides: { [origemId]: { hora, evento, endereco } | { deleted: true } }
+    // }
+    // telefones: { tel1, tel2 }
+    let eventosCadastrados = {};
+    let dadosAgenda = {};
     let telefonesContato = {
       tel1: "Leonildo • 11 98496-1782",
       tel2: "Oziel • 11 98211-9585"
     };
+
+    // Controle do modal do dia
+    let modalDiaContext = {
+      chaveData: null,      // "YYYY-MM-DD"
+      dataFormatada: "",    // "12/03 seg"
+      tipo: "novo",         // "recorrente" | "extra" | "novo"
+      itemId: null          // id do evento recorrente ou pushId do extra
+    };
+
+    // Callback de confirmação customizada
+    let confirmCallback = null;
 
     // =========================================================
     // 3. INICIALIZAÇÃO DE DATA (01/12/2026 A 31/12/2027)
@@ -932,7 +1104,6 @@
       const anoHoje = hoje.getFullYear();
       const mesHoje = hoje.getMonth();
 
-      // Garante que inicie no mês atual se estiver dentro do período 12/2026 a 12/2027
       if (anoHoje === 2026 && mesHoje === 11) {
         anoAtual = 2026;
         mesAtual = 11;
@@ -940,7 +1111,6 @@
         anoAtual = 2027;
         mesAtual = mesHoje;
       } else {
-        // Caso abra antes de dez/2026 ou depois de dez/2027, abre em Dezembro/2026
         anoAtual = 2026;
         mesAtual = 11;
       }
@@ -955,14 +1125,12 @@
       selectMes.innerHTML = "";
 
       if (anoSel === 2026) {
-        // 2026 começa em 01 de dezembro
         const opt = document.createElement("option");
         opt.value = "11";
         opt.textContent = "Dezembro";
         selectMes.appendChild(opt);
         mesAtual = 11;
       } else {
-        // 2027 vai de Janeiro (0) a Dezembro (11)
         NOMES_MESES.forEach((nome, idx) => {
           const opt = document.createElement("option");
           opt.value = String(idx);
@@ -980,6 +1148,7 @@
         atualizarOpcoesMes();
       }
       mesAtual = parseInt(document.getElementById("select-mes").value, 10);
+      limparFiltros(false);
       renderizarTabela();
     }
 
@@ -993,23 +1162,19 @@
         if (snap.val() === true) {
           statusEl.textContent = "🟢 Sincronizado";
         } else {
-          statusEl.textContent = "🟠 Modo offline (salva ao reconectar)";
+          statusEl.textContent = "🟠 Modo offline";
         }
+      });
+
+      db.ref("eventos").on("value", (snap) => {
+        eventosCadastrados = snap.val() || {};
+        renderizarListaEventos();
+        renderizarTabela();
       });
 
       db.ref("agenda").on("value", (snap) => {
         dadosAgenda = snap.val() || {};
         renderizarTabela();
-      });
-
-      db.ref("eventosEndereco").on("value", (snap) => {
-        eventosEndereco = snap.val() || {};
-        renderizarListaEventosEndereco();
-      });
-
-      db.ref("eventosHorario").on("value", (snap) => {
-        eventosHorario = snap.val() || {};
-        renderizarListaEventosHorario();
       });
 
       db.ref("telefones").on("value", (snap) => {
@@ -1021,249 +1186,458 @@
     }
 
     // =========================================================
-    // 5. RENDERIZAÇÃO DA TABELA COMPLETA DO MÊS + FILTROS
+    // 5. MONTAGEM DAS LINHAS DO MÊS (AUTO + EXTRAS + ORDENAÇÃO)
     // =========================================================
-    function renderizarTabela() {
-      const tbody = document.getElementById("agenda-tbody");
-      tbody.innerHTML = "";
-
+    function obterLinhasDoMes() {
       const totalDias = new Date(anoAtual, mesAtual + 1, 0).getDate();
       const mesStr = String(mesAtual + 1).padStart(2, "0");
+      const linhas = [];
 
       for (let dia = 1; dia <= totalDias; dia++) {
         const diaStr = String(dia).padStart(2, "0");
         const dataObj = new Date(anoAtual, mesAtual, dia);
-        const diaSemana = DIAS_SEMANA[dataObj.getDay()];
-        const dataFormatada = `${diaStr}/${mesStr} ${diaSemana}`;
+        const diaSemanaNum = dataObj.getDay(); // 0..6
+        const diaSemanaTxt = DIAS_SEMANA[diaSemanaNum];
+        const dataFormatada = `${diaStr}/${mesStr} ${diaSemanaTxt}`;
         const chave = `${anoAtual}-${mesStr}-${diaStr}`;
+        const isFimDeSemana = (diaSemanaNum === 0 || diaSemanaNum === 6);
 
-        const registro = dadosAgenda[chave] || { hora: "", evento: "", endereco: "" };
-        const isFimDeSemana = (dataObj.getDay() === 0 || dataObj.getDay() === 6);
+        const regDia = dadosAgenda[chave] || {};
+        const overrides = regDia.overrides || {};
+        const extras = regDia.extras || {};
 
+        const itensDoDia = [];
+
+        // 5.1 Eventos recorrentes cadastrados para este dia da semana
+        Object.entries(eventosCadastrados).forEach(([evId, ev]) => {
+          const dias = Array.isArray(ev.diasSemana) ? ev.diasSemana.map(Number) : [];
+          if (dias.includes(diaSemanaNum)) {
+            const ov = overrides[evId];
+            if (ov && ov.deleted === true) {
+              return; // Usuário apagou apenas nesta data
+            }
+            if (ov) {
+              itensDoDia.push({
+                chaveData: chave,
+                diaNum: dia,
+                dataFormatada,
+                isFimDeSemana,
+                tipo: "recorrente",
+                itemId: evId,
+                hora: ov.hora || "",
+                evento: ov.evento || "",
+                endereco: ov.endereco || "",
+                vazio: false
+              });
+            } else {
+              itensDoDia.push({
+                chaveData: chave,
+                diaNum: dia,
+                dataFormatada,
+                isFimDeSemana,
+                tipo: "recorrente",
+                itemId: evId,
+                hora: ev.hora || "",
+                evento: ev.nome || "",
+                endereco: ev.endereco || "",
+                vazio: false
+              });
+            }
+          }
+        });
+
+        // 5.2 Eventos extras / manuais adicionados especificamente nesta data
+        Object.entries(extras).forEach(([extraId, ex]) => {
+          if (ex && (ex.hora || ex.evento || ex.endereco)) {
+            itensDoDia.push({
+              chaveData: chave,
+              diaNum: dia,
+              dataFormatada,
+              isFimDeSemana,
+              tipo: "extra",
+              itemId: extraId,
+              hora: ex.hora || "",
+              evento: ex.evento || "",
+              endereco: ex.endereco || "",
+              vazio: false
+            });
+          }
+        });
+
+        // 5.3 Se não há nenhum evento nesse dia, cria uma linha vazia para permitir clique
+        if (itensDoDia.length === 0) {
+          linhas.push({
+            chaveData: chave,
+            diaNum: dia,
+            dataFormatada,
+            isFimDeSemana,
+            tipo: "novo",
+            itemId: null,
+            hora: "",
+            evento: "",
+            endereco: "",
+            vazio: true
+          });
+        } else {
+          // Ordena os eventos dentro do mesmo dia por Hora crescente
+          itensDoDia.sort((a, b) => (a.hora || "99:99").localeCompare(b.hora || "99:99"));
+          itensDoDia.forEach((it) => linhas.push(it));
+        }
+      }
+
+      // Garante ordenação global por Data crescente e depois Hora crescente
+      linhas.sort((a, b) => {
+        if (a.chaveData !== b.chaveData) return a.chaveData.localeCompare(b.chaveData);
+        return (a.hora || "99:99").localeCompare(b.hora || "99:99");
+      });
+
+      return linhas;
+    }
+
+    function renderizarTabela() {
+      const tbody = document.getElementById("agenda-tbody");
+      const linhas = obterLinhasDoMes();
+
+      // Atualiza opções dos filtros <select> mantendo a seleção atual se ainda existir
+      atualizarOpcoesFiltros(linhas);
+
+      tbody.innerHTML = "";
+      linhas.forEach((linha) => {
         const tr = document.createElement("tr");
-        if (isFimDeSemana) tr.classList.add("row-weekend");
-        tr.dataset.data = dataFormatada.toLowerCase();
-        tr.dataset.hora = (registro.hora || "").toLowerCase();
-        tr.dataset.evento = (registro.evento || "").toLowerCase();
-        tr.dataset.endereco = (registro.endereco || "").toLowerCase();
+        if (linha.isFimDeSemana) tr.classList.add("row-weekend");
 
-        tr.onclick = () => abrirModalDia(chave, dataFormatada);
+        tr.dataset.data = linha.dataFormatada;
+        tr.dataset.hora = linha.hora;
+        tr.dataset.evento = linha.evento;
+        tr.dataset.endereco = linha.endereco;
+
+        tr.onclick = () => abrirModalDia(linha);
+
+        const [dPart, sPart] = linha.dataFormatada.split(" ");
+        const badgeTipo = linha.tipo === "recorrente"
+          ? '<span class="badge-origem" title="Evento automático">auto</span>'
+          : "";
 
         tr.innerHTML = `
-          <td class="cell-date">${diaStr}/${mesStr} <span class="cell-day-badge">${diaSemana}</span></td>
-          <td class="cell-hora">${registro.hora ? escapeHtml(registro.hora) : '<span class="cell-placeholder">--:--</span>'}</td>
-          <td class="cell-evento">${registro.evento ? escapeHtml(registro.evento) : '<span class="cell-placeholder">Toque...</span>'}</td>
-          <td class="cell-endereco">${registro.endereco ? escapeHtml(registro.endereco) : ''}</td>
+          <td class="cell-date">${escapeHtml(dPart)} <span class="cell-day-badge">${escapeHtml(sPart)}</span></td>
+          <td class="cell-hora">${linha.hora ? escapeHtml(linha.hora) : '<span class="cell-placeholder">--:--</span>'}</td>
+          <td class="cell-evento">${linha.evento ? escapeHtml(linha.evento) + badgeTipo : '<span class="cell-placeholder">Toque...</span>'}</td>
+          <td class="cell-endereco">${linha.endereco ? escapeHtml(linha.endereco) : ''}</td>
         `;
 
         tbody.appendChild(tr);
-      }
+      });
 
       aplicarFiltros();
     }
 
-    function aplicarFiltros() {
-      const fData = document.getElementById("filter-data").value.trim().toLowerCase();
-      const fHora = document.getElementById("filter-hora").value.trim().toLowerCase();
-      const fEvento = document.getElementById("filter-evento").value.trim().toLowerCase();
-      const fEndereco = document.getElementById("filter-endereco").value.trim().toLowerCase();
+    // =========================================================
+    // 6. FILTROS COM SETA (<select>) EM TODAS AS 4 COLUNAS
+    // =========================================================
+    function atualizarOpcoesFiltros(linhas) {
+      preencherSelectFiltro("filter-data", linhas.map((l) => l.dataFormatada), false);
+      preencherSelectFiltro("filter-hora", linhas.map((l) => l.hora).filter(Boolean), true);
+      preencherSelectFiltro("filter-evento", linhas.map((l) => l.evento).filter(Boolean), true);
+      preencherSelectFiltro("filter-endereco", linhas.map((l) => l.endereco).filter(Boolean), true);
+    }
 
-      const temFiltro = fData || fHora || fEvento || fEndereco;
+    function preencherSelectFiltro(selectId, valores, ordenar) {
+      const sel = document.getElementById(selectId);
+      const valorAtual = sel.value;
+      const unicos = Array.from(new Set(valores));
+      if (ordenar) {
+        unicos.sort((a, b) => a.localeCompare(b, "pt-BR"));
+      }
+
+      sel.innerHTML = '<option value="">Todos</option>';
+      unicos.forEach((v) => {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = v;
+        sel.appendChild(opt);
+      });
+
+      if (unicos.includes(valorAtual)) {
+        sel.value = valorAtual;
+      } else {
+        sel.value = "";
+      }
+    }
+
+    function aplicarFiltros() {
+      const fData = document.getElementById("filter-data").value;
+      const fHora = document.getElementById("filter-hora").value;
+      const fEvento = document.getElementById("filter-evento").value;
+      const fEndereco = document.getElementById("filter-endereco").value;
+
+      const temFiltro = Boolean(fData || fHora || fEvento || fEndereco);
       document.getElementById("btn-limpar-filtros").style.display = temFiltro ? "inline-flex" : "none";
 
-      const linhas = document.querySelectorAll("#agenda-tbody tr");
-      linhas.forEach((tr) => {
-        const matchData = !fData || tr.dataset.data.includes(fData);
-        const matchHora = !fHora || tr.dataset.hora.includes(fHora);
-        const matchEvento = !fEvento || tr.dataset.evento.includes(fEvento);
-        const matchEndereco = !fEndereco || tr.dataset.endereco.includes(fEndereco);
+      const trs = document.querySelectorAll("#agenda-tbody tr");
+      trs.forEach((tr) => {
+        const okData = !fData || tr.dataset.data === fData;
+        const okHora = !fHora || tr.dataset.hora === fHora;
+        const okEvento = !fEvento || tr.dataset.evento === fEvento;
+        const okEndereco = !fEndereco || tr.dataset.endereco === fEndereco;
 
-        tr.style.display = (matchData && matchHora && matchEvento && matchEndereco) ? "" : "none";
+        tr.style.display = (okData && okHora && okEvento && okEndereco) ? "" : "none";
       });
     }
 
-    function limparFiltros() {
+    function limparFiltros(reaplicar = true) {
       document.getElementById("filter-data").value = "";
       document.getElementById("filter-hora").value = "";
       document.getElementById("filter-evento").value = "";
       document.getElementById("filter-endereco").value = "";
-      aplicarFiltros();
+      if (reaplicar) aplicarFiltros();
     }
 
     // =========================================================
-    // 6. EDIÇÃO DE UM DIA NA AGENDA (MODAL)
+    // 7. MODAL DO DIA (EDITAR / APAGAR / ADICIONAR OUTRO)
     // =========================================================
-    function abrirModalDia(chave, dataFormatada) {
-      diaSelecionadoKey = chave;
-      document.getElementById("modal-dia-titulo").textContent = `Dia ${dataFormatada}/${anoAtual}`;
+    function abrirModalDia(linha) {
+      modalDiaContext = {
+        chaveData: linha.chaveData,
+        dataFormatada: linha.dataFormatada,
+        tipo: linha.tipo,
+        itemId: linha.itemId
+      };
 
-      const reg = dadosAgenda[chave] || { hora: "", evento: "", endereco: "" };
-      document.getElementById("modal-input-hora").value = reg.hora || "";
-      document.getElementById("modal-input-evento").value = reg.evento || "";
-      document.getElementById("modal-input-endereco").value = reg.endereco || "";
+      const titulo = linha.tipo === "novo"
+        ? `Adicionar em ${linha.dataFormatada}/${anoAtual}`
+        : `Editar ${linha.dataFormatada}/${anoAtual}`;
+      document.getElementById("modal-dia-titulo").textContent = titulo;
 
-      // Preenche select de eventos cadastrados com endereço
+      document.getElementById("modal-input-hora").value = linha.hora || "";
+      document.getElementById("modal-input-evento").value = linha.evento || "";
+      document.getElementById("modal-input-endereco").value = linha.endereco || "";
+
+      // Preenche dropdown de eventos cadastrados
       const selEv = document.getElementById("modal-select-evento");
-      selEv.innerHTML = '<option value="">-- Escolha um cadastro ou digite abaixo --</option>';
-      Object.entries(eventosEndereco)
-        .sort((a, b) => a[1].nome.localeCompare(b[1].nome))
+      selEv.innerHTML = '<option value="">-- Selecione ou digite abaixo --</option>';
+      Object.entries(eventosCadastrados)
+        .sort((a, b) => (a[1].nome || "").localeCompare(b[1].nome || "", "pt-BR"))
         .forEach(([id, item]) => {
           const opt = document.createElement("option");
           opt.value = id;
-          opt.textContent = `${item.nome} — ${item.endereco}`;
+          opt.textContent = `${item.hora ? item.hora + " • " : ""}${item.nome} (${item.endereco})`;
           selEv.appendChild(opt);
         });
 
-      // Preenche botões rápidos de horários cadastrados
-      const chipsDiv = document.getElementById("modal-chips-horarios");
-      chipsDiv.innerHTML = "";
-      const listaHr = Object.values(eventosHorario).sort((a, b) => a.hora.localeCompare(b.hora));
-
-      if (listaHr.length === 0) {
-        // Sugestão padrão caso ainda não tenha cadastrado nenhum
-        ["15:00", "19:30", "20:00"].forEach((h) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "chip-btn";
-          btn.textContent = h;
-          btn.onclick = () => { document.getElementById("modal-input-hora").value = h; };
-          chipsDiv.appendChild(btn);
-        });
-      } else {
-        listaHr.forEach((item) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "chip-btn";
-          btn.textContent = item.nome ? `${item.hora} (${item.nome})` : item.hora;
-          btn.onclick = () => {
-            document.getElementById("modal-input-hora").value = item.hora;
-            if (item.nome && !document.getElementById("modal-input-evento").value) {
-              document.getElementById("modal-input-evento").value = item.nome;
-            }
-          };
-          chipsDiv.appendChild(btn);
-        });
-      }
+      // Mostra ou esconde botões conforme o modo
+      document.getElementById("btn-modal-apagar").style.display = linha.tipo === "novo" ? "none" : "block";
+      document.getElementById("btn-modal-add-extra").style.display = linha.tipo === "novo" ? "none" : "block";
 
       document.getElementById("modal-dia").classList.add("open");
     }
 
+    function prepararNovoEventoMesmoDia() {
+      modalDiaContext.tipo = "novo";
+      modalDiaContext.itemId = null;
+
+      document.getElementById("modal-dia-titulo").textContent =
+        `Novo evento em ${modalDiaContext.dataFormatada}/${anoAtual}`;
+      document.getElementById("modal-select-evento").value = "";
+      document.getElementById("modal-input-hora").value = "";
+      document.getElementById("modal-input-evento").value = "";
+      document.getElementById("modal-input-endereco").value = "";
+
+      document.getElementById("btn-modal-apagar").style.display = "none";
+      document.getElementById("btn-modal-add-extra").style.display = "none";
+      mostrarToast("Preencha o novo evento para este mesmo dia e toque em Salvar.");
+    }
+
     function selecionarEventoNoModal() {
       const id = document.getElementById("modal-select-evento").value;
-      if (id && eventosEndereco[id]) {
-        document.getElementById("modal-input-evento").value = eventosEndereco[id].nome;
-        document.getElementById("modal-input-endereco").value = eventosEndereco[id].endereco;
+      if (id && eventosCadastrados[id]) {
+        const ev = eventosCadastrados[id];
+        document.getElementById("modal-input-hora").value = ev.hora || "";
+        document.getElementById("modal-input-evento").value = ev.nome || "";
+        document.getElementById("modal-input-endereco").value = ev.endereco || "";
       }
     }
 
-    function salvarDia() {
-      if (!diaSelecionadoKey) return;
+    function salvarLinhaDia() {
+      const { chaveData, tipo, itemId } = modalDiaContext;
+      if (!chaveData) return;
+
       const hora = document.getElementById("modal-input-hora").value.trim();
       const evento = document.getElementById("modal-input-evento").value.trim();
       const endereco = document.getElementById("modal-input-endereco").value.trim();
 
       if (!hora && !evento && !endereco) {
-        db.ref(`agenda/${diaSelecionadoKey}`).remove();
+        mostrarToast("Preencha pelo menos um campo para salvar.");
+        return;
+      }
+
+      if (tipo === "recorrente" && itemId) {
+        // Salva exceção apenas para esta data sem alterar o cadastro global
+        db.ref(`agenda/${chaveData}/overrides/${itemId}`).set({ hora, evento, endereco });
+        mostrarToast("Alteração salva apenas para esta data!");
+      } else if (tipo === "extra" && itemId) {
+        db.ref(`agenda/${chaveData}/extras/${itemId}`).set({ hora, evento, endereco });
+        mostrarToast("Evento atualizado na agenda!");
       } else {
-        db.ref(`agenda/${diaSelecionadoKey}`).set({ hora, evento, endereco });
+        db.ref(`agenda/${chaveData}/extras`).push({ hora, evento, endereco });
+        mostrarToast("Evento adicionado na agenda!");
       }
+
       fecharModal("modal-dia");
     }
 
-    function limparDia() {
-      if (!diaSelecionadoKey) return;
-      db.ref(`agenda/${diaSelecionadoKey}`).remove();
-      fecharModal("modal-dia");
-    }
+    function apagarLinhaDia() {
+      const { chaveData, tipo, itemId } = modalDiaContext;
+      if (!chaveData || !itemId) return;
 
-    // =========================================================
-    // 7. CADASTRO DE EVENTOS COM ENDEREÇO
-    // =========================================================
-    function salvarEventoEndereco() {
-      const nome = document.getElementById("cad-ev-nome").value.trim();
-      const endereco = document.getElementById("cad-ev-end").value.trim();
+      const msg = tipo === "recorrente"
+        ? "Apagar este evento APENAS nesta data? (Ele continuará aparecendo nas outras datas do mês)."
+        : "Apagar este evento desta data?";
 
-      if (!nome || !endereco) {
-        alert("Por favor, preencha o Nome e o Endereço.");
-        return;
-      }
-
-      db.ref("eventosEndereco").push({ nome, endereco });
-      document.getElementById("cad-ev-nome").value = "";
-      document.getElementById("cad-ev-end").value = "";
-    }
-
-    function excluirEventoEndereco(id) {
-      if (confirm("Deseja apagar este cadastro?")) {
-        db.ref(`eventosEndereco/${id}`).remove();
-      }
-    }
-
-    function renderizarListaEventosEndereco() {
-      const container = document.getElementById("lista-eventos-endereco");
-      const entradas = Object.entries(eventosEndereco).sort((a, b) => a[1].nome.localeCompare(b[1].nome));
-
-      if (entradas.length === 0) {
-        container.innerHTML = '<p class="helper-text">Nenhum cadastro ainda.</p>';
-        return;
-      }
-
-      container.innerHTML = "";
-      entradas.forEach(([id, item]) => {
-        const div = document.createElement("div");
-        div.className = "saved-item";
-        div.innerHTML = `
-          <div class="saved-item-info">
-            <strong>${escapeHtml(item.nome)}</strong>
-            <span>${escapeHtml(item.endereco)}</span>
-          </div>
-          <button class="btn-del" onclick="excluirEventoEndereco('${id}')">Apagar</button>
-        `;
-        container.appendChild(div);
+      pedirConfirmacao(msg, () => {
+        if (tipo === "recorrente") {
+          db.ref(`agenda/${chaveData}/overrides/${itemId}`).set({ deleted: true });
+        } else if (tipo === "extra") {
+          db.ref(`agenda/${chaveData}/extras/${itemId}`).remove();
+        }
+        fecharModal("modal-dia");
+        mostrarToast("Evento removido desta data.");
       });
     }
 
     // =========================================================
-    // 8. CADASTRO DE EVENTOS COM HORÁRIO
+    // 8. CADASTRO UNIFICADO DE EVENTOS (ABA "EVENTOS")
     // =========================================================
-    function salvarEventoHorario() {
-      const hora = document.getElementById("cad-hr-hora").value.trim();
-      const nome = document.getElementById("cad-hr-nome").value.trim();
+    function inicializarChipsDiasSemana() {
+      document.querySelectorAll("#ev-dias-semana .day-chip").forEach((chip) => {
+        const cb = chip.querySelector("input");
+        chip.addEventListener("click", (e) => {
+          e.preventDefault();
+          cb.checked = !cb.checked;
+          chip.classList.toggle("selected", cb.checked);
+        });
+      });
+    }
 
-      if (!hora) {
-        alert("Por favor, escolha um horário.");
+    function obterDiasSemanaSelecionados() {
+      const selecionados = [];
+      document.querySelectorAll("#ev-dias-semana input:checked").forEach((cb) => {
+        selecionados.push(Number(cb.value));
+      });
+      return selecionados;
+    }
+
+    function definirDiasSemanaSelecionados(dias = []) {
+      const lista = Array.isArray(dias) ? dias.map(Number) : [];
+      document.querySelectorAll("#ev-dias-semana .day-chip").forEach((chip) => {
+        const cb = chip.querySelector("input");
+        const ativo = lista.includes(Number(cb.value));
+        cb.checked = ativo;
+        chip.classList.toggle("selected", ativo);
+      });
+    }
+
+    function salvarEventoUnificado() {
+      const editId = document.getElementById("ev-edit-id").value.trim();
+      const nome = document.getElementById("ev-nome").value.trim();
+      const endereco = document.getElementById("ev-endereco").value.trim();
+      const hora = document.getElementById("ev-hora").value.trim();
+      const diasSemana = obterDiasSemanaSelecionados();
+
+      if (!nome) {
+        mostrarToast("Por favor, digite o nome do evento ou pessoa.");
         return;
       }
 
-      db.ref("eventosHorario").push({ hora, nome });
-      document.getElementById("cad-hr-nome").value = "";
-    }
+      const dados = { nome, endereco, hora, diasSemana };
 
-    function excluirEventoHorario(id) {
-      if (confirm("Deseja apagar este horário?")) {
-        db.ref(`eventosHorario/${id}`).remove();
+      if (editId) {
+        db.ref(`eventos/${editId}`).set(dados);
+        mostrarToast("Evento atualizado com sucesso!");
+      } else {
+        db.ref("eventos").push(dados);
+        mostrarToast("Evento cadastrado com sucesso!");
       }
+
+      cancelarEdicaoEvento();
     }
 
-    function renderizarListaEventosHorario() {
-      const container = document.getElementById("lista-eventos-horario");
-      const entradas = Object.entries(eventosHorario).sort((a, b) => a[1].hora.localeCompare(b[1].hora));
+    function editarEventoUnificado(id) {
+      const ev = eventosCadastrados[id];
+      if (!ev) return;
+
+      document.getElementById("ev-edit-id").value = id;
+      document.getElementById("ev-nome").value = ev.nome || "";
+      document.getElementById("ev-endereco").value = ev.endereco || "";
+      document.getElementById("ev-hora").value = ev.hora || "";
+      definirDiasSemanaSelecionados(ev.diasSemana || []);
+
+      document.getElementById("form-evento-titulo").textContent = "✏️ Editar Evento";
+      document.getElementById("btn-save-ev").textContent = "💾 Atualizar Evento";
+      document.getElementById("btn-cancel-ev").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function cancelarEdicaoEvento() {
+      document.getElementById("ev-edit-id").value = "";
+      document.getElementById("ev-nome").value = "";
+      document.getElementById("ev-endereco").value = "";
+      document.getElementById("ev-hora").value = "20:00";
+      definirDiasSemanaSelecionados([]);
+
+      document.getElementById("form-evento-titulo").textContent = "➕ Cadastrar Evento";
+      document.getElementById("btn-save-ev").textContent = "✅ Salvar Evento";
+      document.getElementById("btn-cancel-ev").style.display = "none";
+    }
+
+    function excluirEventoUnificado(id) {
+      const ev = eventosCadastrados[id];
+      const nome = ev ? ev.nome : "este evento";
+      pedirConfirmacao(`Deseja apagar permanentemente "${nome}"?`, () => {
+        db.ref(`eventos/${id}`).remove();
+        if (document.getElementById("ev-edit-id").value === id) {
+          cancelarEdicaoEvento();
+        }
+        mostrarToast("Evento apagado.");
+      });
+    }
+
+    function renderizarListaEventos() {
+      const container = document.getElementById("lista-eventos-unificados");
+      const entradas = Object.entries(eventosCadastrados).sort((a, b) => {
+        const compNome = (a[1].nome || "").localeCompare(b[1].nome || "", "pt-BR");
+        if (compNome !== 0) return compNome;
+        return (a[1].hora || "").localeCompare(b[1].hora || "");
+      });
 
       if (entradas.length === 0) {
-        container.innerHTML = '<p class="helper-text">Nenhum horário cadastrado ainda.</p>';
+        container.innerHTML = '<p class="helper-text">Nenhum evento cadastrado ainda.</p>';
         return;
       }
 
       container.innerHTML = "";
       entradas.forEach(([id, item]) => {
+        const dias = Array.isArray(item.diasSemana) ? item.diasSemana.map(Number).sort((a, b) => a - b) : [];
+        const tagsHtml = dias.length > 0
+          ? dias.map((d) => `<span class="day-tag">${DIAS_SEMANA[d]}</span>`).join("")
+          : '<span class="day-tag manual">Apenas uso manual</span>';
+
         const div = document.createElement("div");
         div.className = "saved-item";
         div.innerHTML = `
-          <div class="saved-item-info">
-            <strong>⏰ ${escapeHtml(item.hora)}</strong>
-            <span>${item.nome ? escapeHtml(item.nome) : "Horário padrão"}</span>
+          <div class="saved-item-top">
+            <div class="saved-item-info">
+              <strong>${escapeHtml(item.nome || "")}</strong>
+              <div class="saved-item-meta">
+                ${item.hora ? `⏰ <b>${escapeHtml(item.hora)}</b><br>` : ""}
+                ${item.endereco ? `📍 ${escapeHtml(item.endereco)}` : ""}
+              </div>
+              <div class="saved-days-tags">${tagsHtml}</div>
+            </div>
           </div>
-          <button class="btn-del" onclick="excluirEventoHorario('${id}')">Apagar</button>
+          <div class="saved-item-actions">
+            <button class="btn-edit-small" onclick="editarEventoUnificado('${id}')">✏️ Editar</button>
+            <button class="btn-del" onclick="excluirEventoUnificado('${id}')">🗑️ Apagar</button>
+          </div>
         `;
         container.appendChild(div);
       });
@@ -1291,6 +1665,7 @@
       const tel2 = document.getElementById("tel-2").value.trim();
       db.ref("telefones").set({ tel1, tel2 });
       fecharModal("modal-telefones");
+      mostrarToast("Telefones salvos!");
     }
 
     // =========================================================
@@ -1299,38 +1674,25 @@
     async function compartilharImagem() {
       const exportDiv = document.getElementById("export-container");
       const nomeMes = NOMES_MESES[mesAtual];
-      const totalDias = new Date(anoAtual, mesAtual + 1, 0).getDate();
-      const mesStr = String(mesAtual + 1).padStart(2, "0");
+      const linhasPreenchidas = obterLinhasDoMes().filter((l) => !l.vazio);
 
-      // Monta tabela limpa apenas com os dias preenchidos (ou o mês todo se nenhum estiver preenchido)
-      let linhasHtml = "";
-      let diasPreenchidos = 0;
-
-      for (let dia = 1; dia <= totalDias; dia++) {
-        const diaStr = String(dia).padStart(2, "0");
-        const dataObj = new Date(anoAtual, mesAtual, dia);
-        const diaSemana = DIAS_SEMANA[dataObj.getDay()];
-        const chave = `${anoAtual}-${mesStr}-${diaStr}`;
-        const reg = dadosAgenda[chave];
-
-        if (reg && (reg.hora || reg.evento || reg.endereco)) {
-          diasPreenchidos++;
-          const bg = diasPreenchidos % 2 === 0 ? "#e2e8f0" : "#ffffff";
-          linhasHtml += `
-            <tr style="background:${bg};">
-              <td style="border:1px solid #cbd5e1; padding:8px 6px; text-align:left; font-weight:700; white-space:nowrap;">${diaStr}/${mesStr} ${diaSemana}</td>
-              <td style="border:1px solid #cbd5e1; padding:8px 6px; text-align:left; font-weight:700;">${escapeHtml(reg.hora || "")}</td>
-              <td style="border:1px solid #cbd5e1; padding:8px 6px; text-align:left; font-weight:700;">${escapeHtml(reg.evento || "")}</td>
-              <td style="border:1px solid #cbd5e1; padding:8px 6px; text-align:left;">${escapeHtml(reg.endereco || "")}</td>
-            </tr>
-          `;
-        }
-      }
-
-      if (diasPreenchidos === 0) {
-        alert("Preencha pelo menos um dia na agenda antes de gerar a imagem.");
+      if (linhasPreenchidas.length === 0) {
+        mostrarToast("Preencha pelo menos um evento neste mês antes de gerar a imagem.");
         return;
       }
+
+      let linhasHtml = "";
+      linhasPreenchidas.forEach((reg, idx) => {
+        const bg = (idx + 1) % 2 === 0 ? "#e2e8f0" : "#ffffff";
+        linhasHtml += `
+          <tr style="background:${bg};">
+            <td style="border:1px solid #cbd5e1; padding:8px 6px; text-align:left; font-weight:700; white-space:nowrap;">${escapeHtml(reg.dataFormatada)}</td>
+            <td style="border:1px solid #cbd5e1; padding:8px 6px; text-align:left; font-weight:700; white-space:nowrap;">${escapeHtml(reg.hora || "")}</td>
+            <td style="border:1px solid #cbd5e1; padding:8px 6px; text-align:left; font-weight:700; word-wrap:break-word;">${escapeHtml(reg.evento || "")}</td>
+            <td style="border:1px solid #cbd5e1; padding:8px 6px; text-align:left; word-wrap:break-word;">${escapeHtml(reg.endereco || "")}</td>
+          </tr>
+        `;
+      });
 
       exportDiv.innerHTML = `
         <div style="text-align:center; margin-bottom:14px;">
@@ -1341,8 +1703,8 @@
           <colgroup>
             <col style="width:19%;">
             <col style="width:14%;">
-            <col style="width:25%;">
-            <col style="width:42%;">
+            <col style="width:26%;">
+            <col style="width:41%;">
           </colgroup>
           <thead>
             <tr style="background:#1e4e79; color:#ffffff;">
@@ -1365,37 +1727,42 @@
         </div>
       `;
 
-      const canvas = await html2canvas(exportDiv, {
-        scale: 3,
-        backgroundColor: "#ffffff",
-        useCORS: true
-      });
+      try {
+        const canvas = await html2canvas(exportDiv, {
+          scale: 3,
+          backgroundColor: "#ffffff",
+          useCORS: true
+        });
 
-      canvas.toBlob(async (blob) => {
-        const fileName = `escala-visitas-${nomeMes.toLowerCase()}-${anoAtual}.png`;
-        const file = new File([blob], fileName, { type: "image/png" });
+        canvas.toBlob(async (blob) => {
+          const fileName = `escala-visitas-${nomeMes.toLowerCase()}-${anoAtual}.png`;
+          const file = new File([blob], fileName, { type: "image/png" });
 
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({
-              files: [file],
-              title: `Escala de Atendimento - ${nomeMes}/${anoAtual}`
-            });
-            return;
-          } catch (err) {
-            // Se cancelar compartilhamento, faz download normal
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: `Escala de Atendimento - ${nomeMes}/${anoAtual}`
+              });
+              return;
+            } catch (err) {
+              // Se cancelar compartilhamento, baixa normalmente
+            }
           }
-        }
 
-        const link = document.createElement("a");
-        link.download = fileName;
-        link.href = URL.createObjectURL(blob);
-        link.click();
-      }, "image/png");
+          const link = document.createElement("a");
+          link.download = fileName;
+          link.href = URL.createObjectURL(blob);
+          link.click();
+          mostrarToast("Imagem baixada com sucesso!");
+        }, "image/png");
+      } catch (e) {
+        mostrarToast("Não foi possível gerar a imagem agora.");
+      }
     }
 
     // =========================================================
-    // 11. NAVEGAÇÃO, TEMAS E UTILITÁRIOS
+    // 11. NAVEGAÇÃO, TEMAS, TOAST E CONFIRMAÇÃO
     // =========================================================
     function mudarAba(aba) {
       document.querySelectorAll(".view-section").forEach((el) => el.classList.remove("active"));
@@ -1431,6 +1798,30 @@
       }
     }
 
+    let toastTimer = null;
+    function mostrarToast(msg) {
+      const el = document.getElementById("toast-msg");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function pedirConfirmacao(texto, aoConfirmar) {
+      document.getElementById("confirm-text").textContent = texto;
+      confirmCallback = aoConfirmar;
+      document.getElementById("modal-confirm").classList.add("open");
+    }
+
+    document.getElementById("btn-confirm-yes").addEventListener("click", () => {
+      if (typeof confirmCallback === "function") {
+        const fn = confirmCallback;
+        confirmCallback = null;
+        fecharModal("modal-confirm");
+        fn();
+      }
+    });
+
     function escapeHtml(text) {
       const div = document.createElement("div");
       div.textContent = text;
@@ -1444,7 +1835,7 @@
 
     function configurarPWA() {
       const manifestObj = {
-        name: "Escala de Atendimento - Enfermos",
+        name: "Escala de atendimento a Reunião de enfermos",
         short_name: "Visitas",
         start_url: ".",
         display: "standalone",
@@ -1477,7 +1868,7 @@
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        document.getElementById("btn-install-pwa").style.display = "flex";
+        document.getElementById("btn-install-pwa").style.display = "inline-flex";
       });
     }
 
@@ -1490,13 +1881,14 @@
         }
         deferredPrompt = null;
       } else {
-        alert("Para instalar no celular: toque nos 3 pontinhos (⋮) do navegador e escolha 'Adicionar à tela inicial' ou 'Instalar aplicativo'.");
+        mostrarToast("Toque nos 3 pontinhos (⋮) do navegador e escolha 'Instalar aplicativo' ou 'Adicionar à tela inicial'.");
       }
     }
 
     // INICIALIZAÇÃO GERAL
     carregarTemaSalvo();
     inicializarDataAtual();
+    inicializarChipsDiasSemana();
     conectarFirebase();
     configurarPWA();
   </script>
