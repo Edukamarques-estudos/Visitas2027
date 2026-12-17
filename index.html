@@ -128,6 +128,11 @@
       display: none;
     }
 
+    #btn-print-header {
+      background: #16a34a;
+      border-color: #22c55e;
+    }
+
     .date-selectors {
       display: flex;
       gap: 8px;
@@ -974,13 +979,58 @@
     /* ÁREA OCULTA PARA GERAR IMAGEM LIMPA SEM FILTROS */
     #export-container {
       position: fixed;
-      left: -9999px;
       top: 0;
+      left: 0;
       width: 580px;
       background: #ffffff;
       color: #0f172a;
       padding: 18px 10px;
       font-family: Arial, sans-serif;
+      z-index: -1;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #export-container.capturing {
+      z-index: 9998;
+      opacity: 1;
+    }
+
+    #export-loading {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #export-loading.show {
+      display: flex;
+    }
+
+    .preview-img-wrap {
+      background: #e2e8f0;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 14px;
+      max-height: 55vh;
+      overflow-y: auto;
+      text-align: center;
+    }
+
+    .preview-img-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
     }
   </style>
 </head>
@@ -989,27 +1039,31 @@
   <!-- MENSAGEM RÁPIDA (SUBSTITUI ALERT) -->
   <div id="toast-msg"></div>
 
+  <!-- OVERLAY DE CARREGAMENTO DA IMAGEM -->
+  <div id="export-loading">⏳ Gerando imagem, aguarde...</div>
+
   <!-- TOPO CONGELADO -->
   <header class="sticky-header">
     <div class="header-top-row">
       <div class="app-title">Escala de atendimento a Reunião de enfermos</div>
       <div class="header-actions">
+        <button id="btn-print-header" class="icon-btn" type="button" onclick="compartilharImagem()">📸 Imagem</button>
         <button id="btn-install-pwa" class="icon-btn" type="button" onclick="instalarApp()">📲 Instalar</button>
         <button id="btn-theme" class="icon-btn" type="button" onclick="alternarTema()">🌙 Tema</button>
       </div>
     </div>
 
     <div class="date-selectors">
-      <div class="selector-group">
-        <label for="select-mes">Mês</label>
-        <select id="select-mes" onchange="aoMudarMesAno()"></select>
-      </div>
-      <div class="selector-group" style="max-width: 115px;">
+      <div class="selector-group" style="max-width: 105px;">
         <label for="select-ano">Ano</label>
         <select id="select-ano" onchange="aoMudarMesAno()">
           <option value="2026">2026</option>
           <option value="2027">2027</option>
         </select>
+      </div>
+      <div class="selector-group">
+        <label for="select-mes">Mês</label>
+        <select id="select-mes" onchange="aoMudarMesAno()"></select>
       </div>
     </div>
 
@@ -1023,11 +1077,8 @@
 
     <!-- TELA 1: AGENDA DO MÊS (HOME) -->
     <section id="view-home" class="view-section active">
-      <div class="home-toolbar">
-        <button class="btn-action btn-share" type="button" onclick="compartilharImagem()">
-          📤 Compartilhar / Baixar Imagem
-        </button>
-        <button id="btn-limpar-filtros" class="btn-action btn-clear-filters" type="button" onclick="limparFiltros()">
+      <div class="home-toolbar" id="home-toolbar" style="margin-bottom: 6px;">
+        <button id="btn-limpar-filtros" class="btn-action btn-clear-filters" type="button" onclick="limparFiltros()" style="flex: 1;">
           ✖ Limpar Filtros
         </button>
       </div>
@@ -1294,6 +1345,29 @@
       </div>
 
       <button type="button" class="btn-save-big" onclick="aplicarFiltroDoModal()">✅ Aplicar</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE PRÉVIA E COMPARTILHAMENTO DA IMAGEM -->
+  <div class="modal-backdrop" id="modal-imagem" onclick="fecharModalSeFundo(event, 'modal-imagem')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Imagem da Escala</h3>
+        <button class="btn-close-modal" type="button" onclick="fecharModal('modal-imagem')">Fechar ✖</button>
+      </div>
+
+      <div class="preview-img-wrap">
+        <img id="preview-imagem-el" alt="Prévia da escala">
+      </div>
+
+      <div class="modal-buttons" style="flex-direction: column;">
+        <button type="button" class="btn-save-big" style="background-color: #16a34a;" onclick="acionarCompartilharImagem()">
+          📤 Compartilhar (WhatsApp)
+        </button>
+        <button type="button" class="btn-save-big" style="background-color: #1e4e79;" onclick="acionarBaixarImagem()">
+          💾 Baixar Imagem (PNG)
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2224,13 +2298,51 @@
     // =========================================================
     // 9. COMPARTILHAR / BAIXAR IMAGEM LIMPA PARA WHATSAPP
     // =========================================================
+    let ultimaImagemBlob = null;
+    let ultimaImagemDataUrl = "";
+    let ultimoNomeArquivo = "escala-visitas.png";
+
+    function obterLinhasVisiveisParaExportacao() {
+      const todasPreenchidas = obterLinhasDoMes().filter((l) => !l.vazio);
+      const temFiltro = (
+        filtrosAtivos.data.size > 0 ||
+        filtrosAtivos.hora.size > 0 ||
+        filtrosAtivos.evento.size > 0 ||
+        filtrosAtivos.endereco.size > 0
+      );
+
+      if (!temFiltro) {
+        return todasPreenchidas;
+      }
+
+      return todasPreenchidas.filter((l) => {
+        const valData = l.dataFormatada || VALOR_VAZIO;
+        const valHora = l.hora || VALOR_VAZIO;
+        const valEvento = l.evento || VALOR_VAZIO;
+        const valEndereco = l.endereco || VALOR_VAZIO;
+
+        const okData = filtrosAtivos.data.size === 0 || filtrosAtivos.data.has(valData);
+        const okHora = filtrosAtivos.hora.size === 0 || filtrosAtivos.hora.has(valHora);
+        const okEvento = filtrosAtivos.evento.size === 0 || filtrosAtivos.evento.has(valEvento);
+        const okEndereco = filtrosAtivos.endereco.size === 0 || filtrosAtivos.endereco.has(valEndereco);
+
+        return okData && okHora && okEvento && okEndereco;
+      });
+    }
+
     async function compartilharImagem() {
       const exportDiv = document.getElementById("export-container");
+      const loadingEl = document.getElementById("export-loading");
       const nomeMes = NOMES_MESES[mesAtual] || "";
-      const linhasPreenchidas = obterLinhasDoMes().filter((l) => !l.vazio);
+      const linhasPreenchidas = obterLinhasVisiveisParaExportacao();
 
       if (linhasPreenchidas.length === 0) {
-        mostrarToast("Preencha pelo menos um evento neste mês antes de gerar a imagem.");
+        mostrarToast("Preencha pelo menos um dia na agenda antes de gerar a imagem.");
+        return;
+      }
+
+      if (typeof html2canvas === "undefined") {
+        mostrarToast("Biblioteca de imagem não carregada. Verifique sua internet.");
         return;
       }
 
@@ -2280,43 +2392,82 @@
         </div>
       `;
 
+      loadingEl.classList.add("show");
+      exportDiv.classList.add("capturing");
+
       try {
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
         const canvas = await html2canvas(exportDiv, {
-          scale: 3,
+          scale: 2,
           backgroundColor: "#ffffff",
-          useCORS: true
+          useCORS: true,
+          logging: false,
+          scrollX: 0,
+          scrollY: 0,
+          windowWidth: 580
         });
 
-        canvas.toBlob(async (blob) => {
-          if (!blob) {
-            mostrarToast("Erro ao criar a imagem.");
-            return;
-          }
+        ultimoNomeArquivo = `escala-visitas-${nomeMes.toLowerCase()}-${anoAtual}.png`;
+        ultimaImagemDataUrl = canvas.toDataURL("image/png");
 
-          const fileName = `escala-visitas-${nomeMes.toLowerCase()}-${anoAtual}.png`;
-          const file = new File([blob], fileName, { type: "image/png" });
-
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            try {
-              await navigator.share({
-                files: [file],
-                title: `Escala de Atendimento - ${nomeMes}/${anoAtual}`
-              });
-              return;
-            } catch (err) {
-              // Se cancelar compartilhamento, segue para download
-            }
-          }
-
-          const link = document.createElement("a");
-          link.download = fileName;
-          link.href = URL.createObjectURL(blob);
-          link.click();
-          mostrarToast("Imagem baixada com sucesso!");
+        canvas.toBlob((blob) => {
+          ultimaImagemBlob = blob;
+          document.getElementById("preview-imagem-el").src = ultimaImagemDataUrl;
+          document.getElementById("modal-imagem").classList.add("open");
         }, "image/png");
       } catch (e) {
         mostrarToast("Não foi possível gerar a imagem agora.");
-        console.error(e);
+        console.error("Erro html2canvas:", e);
+      } finally {
+        exportDiv.classList.remove("capturing");
+        loadingEl.classList.remove("show");
+      }
+    }
+
+    async function acionarCompartilharImagem() {
+      try {
+        if (!ultimaImagemBlob) {
+          mostrarToast("Gere a imagem novamente antes de compartilhar.");
+          return;
+        }
+
+        const file = new File([ultimaImagemBlob], ultimoNomeArquivo, { type: "image/png" });
+        const nomeMes = NOMES_MESES[mesAtual] || "";
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: `Escala de Atendimento - ${nomeMes}/${anoAtual}`
+          });
+        } else {
+          mostrarToast("Seu navegador não suporta compartilhar direto. Use o botão 'Baixar Imagem (PNG)'.");
+        }
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          mostrarToast("Use o botão 'Baixar Imagem (PNG)' para enviar no WhatsApp.");
+          console.error("Erro ao compartilhar:", err);
+        }
+      }
+    }
+
+    function acionarBaixarImagem() {
+      try {
+        if (!ultimaImagemDataUrl && !ultimaImagemBlob) {
+          mostrarToast("Nenhuma imagem disponível para baixar.");
+          return;
+        }
+
+        const link = document.createElement("a");
+        link.download = ultimoNomeArquivo;
+        link.href = ultimaImagemBlob ? URL.createObjectURL(ultimaImagemBlob) : ultimaImagemDataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        mostrarToast("Imagem baixada com sucesso!");
+      } catch (err) {
+        mostrarToast("Não foi possível baixar a imagem.");
+        console.error("Erro ao baixar imagem:", err);
       }
     }
 
