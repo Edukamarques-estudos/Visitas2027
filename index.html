@@ -269,10 +269,10 @@
       padding-left: 2px;
     }
 
-    /* Filtros discretos com seta (<select>) nas 4 colunas */
-    .col-filter {
+    /* Botão discreto com seta (▾) para filtros de seleção múltipla */
+    .col-filter-btn {
       width: 100%;
-      padding: 4px 3px;
+      padding: 4px 5px;
       font-size: 11px;
       font-weight: 600;
       border-radius: 5px;
@@ -282,16 +282,83 @@
       text-align: left;
       outline: none;
       cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+      overflow: hidden;
     }
 
-    .col-filter option {
-      background-color: #ffffff;
-      color: #0f172a;
+    .col-filter-btn span.filter-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
     }
 
-    .col-filter:focus {
+    .col-filter-btn span.filter-arrow {
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    .col-filter-btn.has-filter {
       background-color: #ffffff;
       color: #0f172a;
+      border-color: #ffffff;
+      font-weight: 800;
+    }
+
+    /* Lista de checkboxes no modal de filtro múltiplo */
+    .filter-quick-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-filter-quick {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-row-even);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 45vh;
+      overflow-y: auto;
+      margin-bottom: 14px;
+      padding-right: 2px;
+    }
+
+    .filter-option-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-row-even);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .filter-option-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     tbody tr {
@@ -860,27 +927,31 @@
             <tr>
               <th>
                 <span class="th-title">Data</span>
-                <select id="filter-data" class="col-filter" onchange="aplicarFiltros()">
-                  <option value="">Todos</option>
-                </select>
+                <button type="button" id="filter-btn-data" class="col-filter-btn" onclick="abrirModalFiltro('data', 'Data')">
+                  <span class="filter-label">Todos</span>
+                  <span class="filter-arrow">▾</span>
+                </button>
               </th>
               <th>
                 <span class="th-title">Hora</span>
-                <select id="filter-hora" class="col-filter" onchange="aplicarFiltros()">
-                  <option value="">Todos</option>
-                </select>
+                <button type="button" id="filter-btn-hora" class="col-filter-btn" onclick="abrirModalFiltro('hora', 'Hora')">
+                  <span class="filter-label">Todos</span>
+                  <span class="filter-arrow">▾</span>
+                </button>
               </th>
               <th>
                 <span class="th-title">Evento</span>
-                <select id="filter-evento" class="col-filter" onchange="aplicarFiltros()">
-                  <option value="">Todos</option>
-                </select>
+                <button type="button" id="filter-btn-evento" class="col-filter-btn" onclick="abrirModalFiltro('evento', 'Evento')">
+                  <span class="filter-label">Todos</span>
+                  <span class="filter-arrow">▾</span>
+                </button>
               </th>
               <th>
                 <span class="th-title">Endereço</span>
-                <select id="filter-endereco" class="col-filter" onchange="aplicarFiltros()">
-                  <option value="">Todos</option>
-                </select>
+                <button type="button" id="filter-btn-endereco" class="col-filter-btn" onclick="abrirModalFiltro('endereco', 'Endereço')">
+                  <span class="filter-label">Todos</span>
+                  <span class="filter-arrow">▾</span>
+                </button>
               </th>
             </tr>
           </thead>
@@ -1046,6 +1117,27 @@
     </div>
   </div>
 
+  <!-- MODAL DE FILTRO DE SELEÇÃO MÚLTIPLA -->
+  <div class="modal-backdrop" id="modal-filtro" onclick="fecharModalSeFundo(event, 'modal-filtro')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modal-filtro-titulo">Filtrar</h3>
+        <button class="btn-close-modal" onclick="fecharModal('modal-filtro')">Fechar ✖</button>
+      </div>
+
+      <div class="filter-quick-actions">
+        <button type="button" class="btn-filter-quick" onclick="marcarTodosFiltro(true)">☑️ Todos</button>
+        <button type="button" class="btn-filter-quick" onclick="marcarTodosFiltro(false)">⬜ Limpar</button>
+      </div>
+
+      <div class="filter-options-list" id="modal-filtro-opcoes">
+        <!-- Preenchido via JS -->
+      </div>
+
+      <button type="button" class="btn-save-big" onclick="aplicarFiltroDoModal()">✅ Aplicar / Fechar</button>
+    </div>
+  </div>
+
   <!-- ÁREA OCULTA PARA EXPORTAR IMAGEM NÍTIDA PARA WHATSAPP -->
   <div id="export-container"></div>
 
@@ -1096,299 +1188,180 @@
     // Callback de confirmação customizada
     let confirmCallback = null;
 
+    // Estado dos filtros de seleção múltipla (Set de strings por coluna)
+    const VALOR_VAZIO = "__VAZIO__";
+    let filtrosAtivos = {
+      data: new Set(),
+      hora: new Set(),
+      evento: new Set(),
+      endereco: new Set()
+    };
+    let opcoesFiltrosMes = {
+      data: [],
+      hora: [],
+      evento: [],
+      endereco: []
+    };
+    let colunaFiltroAtual = null;
+
     // =========================================================
     // 3. INICIALIZAÇÃO DE DATA (01/12/2026 A 31/12/2027)
     // =========================================================
-    function inicializarDataAtual() {
-      const hoje = new Date();
-      const anoHoje = hoje.getFullYear();
-      const mesHoje = hoje.getMonth();
-
-      if (anoHoje === 2026 && mesHoje === 11) {
-        anoAtual = 2026;
-        mesAtual = 11;
-      } else if (anoHoje === 2027) {
-        anoAtual = 2027;
-        mesAtual = mesHoje;
-      } else {
-        anoAtual = 2026;
-        mesAtual = 11;
-      }
-
-      document.getElementById("select-ano").value = String(anoAtual);
-      atualizarOpcoesMes();
-    }
-
-    function atualizarOpcoesMes() {
-      const selectMes = document.getElementById("select-mes");
-      const anoSel = parseInt(document.getElementById("select-ano").value, 10);
-      selectMes.innerHTML = "";
-
-      if (anoSel === 2026) {
-        const opt = document.createElement("option");
-        opt.value = "11";
-        opt.textContent = "Dezembro";
-        selectMes.appendChild(opt);
-        mesAtual = 11;
-      } else {
-        NOMES_MESES.forEach((nome, idx) => {
-          const opt = document.createElement("option");
-          opt.value = String(idx);
-          opt.textContent = nome;
-          selectMes.appendChild(opt);
-        });
-        selectMes.value = String(mesAtual);
-      }
-    }
-
-    function aoMudarMesAno() {
-      const anoAnterior = anoAtual;
-      anoAtual = parseInt(document.getElementById("select-ano").value, 10);
-      if (anoAtual !== anoAnterior) {
-        atualizarOpcoesMes();
-      }
-      mesAtual = parseInt(document.getElementById("select-mes").value, 10);
-      limparFiltros(false);
-      renderizarTabela();
-    }
-
-    // =========================================================
-    // 4. SINCRONIZAÇÃO EM TEMPO REAL COM FIREBASE
-    // =========================================================
-    function conectarFirebase() {
-      const statusEl = document.getElementById("sync-status");
-
-      db.ref(".info/connected").on("value", (snap) => {
-        if (snap.val() === true) {
-          statusEl.textContent = "🟢 Sincronizado";
-        } else {
-          statusEl.textContent = "🟠 Modo offline";
-        }
-      });
-
-      db.ref("eventos").on("value", (snap) => {
-        eventosCadastrados = snap.val() || {};
-        renderizarListaEventos();
-        renderizarTabela();
-      });
-
-      db.ref("agenda").on("value", (snap) => {
-        dadosAgenda = snap.val() || {};
-        renderizarTabela();
-      });
-
-      db.ref("telefones").on("value", (snap) => {
-        if (snap.val()) {
-          telefonesContato = snap.val();
-        }
-        renderizarTelefones();
-      });
-    }
-
-    // =========================================================
-    // 5. MONTAGEM DAS LINHAS DO MÊS (AUTO + EXTRAS + ORDENAÇÃO)
-    // =========================================================
-    function obterLinhasDoMes() {
-      const totalDias = new Date(anoAtual, mesAtual + 1, 0).getDate();
-      const mesStr = String(mesAtual + 1).padStart(2, "0");
-      const linhas = [];
-
-      for (let dia = 1; dia <= totalDias; dia++) {
-        const diaStr = String(dia).padStart(2, "0");
-        const dataObj = new Date(anoAtual, mesAtual, dia);
-        const diaSemanaNum = dataObj.getDay(); // 0..6
-        const diaSemanaTxt = DIAS_SEMANA[diaSemanaNum];
-        const dataFormatada = `${diaStr}/${mesStr} ${diaSemanaTxt}`;
-        const chave = `${anoAtual}-${mesStr}-${diaStr}`;
-        const isFimDeSemana = (diaSemanaNum === 0 || diaSemanaNum === 6);
-
-        const regDia = dadosAgenda[chave] || {};
-        const overrides = regDia.overrides || {};
-        const extras = regDia.extras || {};
-
-        const itensDoDia = [];
-
-        // 5.1 Eventos recorrentes cadastrados para este dia da semana
-        Object.entries(eventosCadastrados).forEach(([evId, ev]) => {
-          const dias = Array.isArray(ev.diasSemana) ? ev.diasSemana.map(Number) : [];
-          if (dias.includes(diaSemanaNum)) {
-            const ov = overrides[evId];
-            if (ov && ov.deleted === true) {
-              return; // Usuário apagou apenas nesta data
-            }
-            if (ov) {
-              itensDoDia.push({
-                chaveData: chave,
-                diaNum: dia,
-                dataFormatada,
-                isFimDeSemana,
-                tipo: "recorrente",
-                itemId: evId,
-                hora: ov.hora || "",
-                evento: ov.evento || "",
-                endereco: ov.endereco || "",
-                vazio: false
-              });
-            } else {
-              itensDoDia.push({
-                chaveData: chave,
-                diaNum: dia,
-                dataFormatada,
-                isFimDeSemana,
-                tipo: "recorrente",
-                itemId: evId,
-                hora: ev.hora || "",
-                evento: ev.nome || "",
-                endereco: ev.endereco || "",
-                vazio: false
-              });
-            }
-          }
-        });
-
-        // 5.2 Eventos extras / manuais adicionados especificamente nesta data
-        Object.entries(extras).forEach(([extraId, ex]) => {
-          if (ex && (ex.hora || ex.evento || ex.endereco)) {
-            itensDoDia.push({
-              chaveData: chave,
-              diaNum: dia,
-              dataFormatada,
-              isFimDeSemana,
-              tipo: "extra",
-              itemId: extraId,
-              hora: ex.hora || "",
-              evento: ex.evento || "",
-              endereco: ex.endereco || "",
-              vazio: false
-            });
-          }
-        });
-
-        // 5.3 Se não há nenhum evento nesse dia, cria uma linha vazia para permitir clique
-        if (itensDoDia.length === 0) {
-          linhas.push({
-            chaveData: chave,
-            diaNum: dia,
-            dataFormatada,
-            isFimDeSemana,
-            tipo: "novo",
-            itemId: null,
-            hora: "",
-            evento: "",
-            endereco: "",
-            vazio: true
-          });
-        } else {
-          // Ordena os eventos dentro do mesmo dia por Hora crescente
-          itensDoDia.sort((a, b) => (a.hora || "99:99").localeCompare(b.hora || "99:99"));
-          itensDoDia.forEach((it) => linhas.push(it));
-        }
-      }
-
-      // Garante ordenação global por Data crescente e depois Hora crescente
-      linhas.sort((a, b) => {
-        if (a.chaveData !== b.chaveData) return a.chaveData.localeCompare(b.chaveData);
-        return (a.hora || "99:99").localeCompare(b.hora || "99:99");
-      });
-
-      return linhas;
-    }
-
-    function renderizarTabela() {
-      const tbody = document.getElementById("agenda-tbody");
-      const linhas = obterLinhasDoMes();
-
-      // Atualiza opções dos filtros <select> mantendo a seleção atual se ainda existir
-      atualizarOpcoesFiltros(linhas);
-
-      tbody.innerHTML = "";
-      linhas.forEach((linha) => {
-        const tr = document.createElement("tr");
-        if (linha.isFimDeSemana) tr.classList.add("row-weekend");
-
-        tr.dataset.data = linha.dataFormatada;
-        tr.dataset.hora = linha.hora;
-        tr.dataset.evento = linha.evento;
-        tr.dataset.endereco = linha.endereco;
-
-        tr.onclick = () => abrirModalDia(linha);
-
-        const [dPart, sPart] = linha.dataFormatada.split(" ");
-        const badgeTipo = linha.tipo === "recorrente"
-          ? '<span class="badge-origem" title="Evento automático">auto</span>'
-          : "";
-
-        tr.innerHTML = `
-          <td class="cell-date">${escapeHtml(dPart)} <span class="cell-day-badge">${escapeHtml(sPart)}</span></td>
-          <td class="cell-hora">${linha.hora ? escapeHtml(linha.hora) : '<span class="cell-placeholder">--:--</span>'}</td>
-          <td class="cell-evento">${linha.evento ? escapeHtml(linha.evento) + badgeTipo : '<span class="cell-placeholder">Toque...</span>'}</td>
-          <td class="cell-endereco">${linha.endereco ? escapeHtml(linha.endereco) : ''}</td>
-        `;
-
-        tbody.appendChild(tr);
-      });
-
-      aplicarFiltros();
-    }
-
-    // =========================================================
-    // 6. FILTROS COM SETA (<select>) EM TODAS AS 4 COLUNAS
+    // 6. FILTROS DE SELEÇÃO MÚLTIPLA COM SETA (▾)
     // =========================================================
     function atualizarOpcoesFiltros(linhas) {
-      preencherSelectFiltro("filter-data", linhas.map((l) => l.dataFormatada), false);
-      preencherSelectFiltro("filter-hora", linhas.map((l) => l.hora).filter(Boolean), true);
-      preencherSelectFiltro("filter-evento", linhas.map((l) => l.evento).filter(Boolean), true);
-      preencherSelectFiltro("filter-endereco", linhas.map((l) => l.endereco).filter(Boolean), true);
+      opcoesFiltrosMes.data = extrairOpcoesUnicas(linhas.map((l) => l.dataFormatada), false);
+      opcoesFiltrosMes.hora = extrairOpcoesUnicas(linhas.map((l) => l.hora), true);
+      opcoesFiltrosMes.evento = extrairOpcoesUnicas(linhas.map((l) => l.evento), true);
+      opcoesFiltrosMes.endereco = extrairOpcoesUnicas(linhas.map((l) => l.endereco), true);
+
+      // Remove valores selecionados que não existem mais no mês atual
+      ["data", "hora", "evento", "endereco"].forEach((col) => {
+        const validos = new Set(opcoesFiltrosMes[col]);
+        filtrosAtivos[col].forEach((val) => {
+          if (!validos.has(val)) {
+            filtrosAtivos[col].delete(val);
+          }
+        });
+        atualizarRotuloBotaoFiltro(col);
+      });
     }
 
-    function preencherSelectFiltro(selectId, valores, ordenar) {
-      const sel = document.getElementById(selectId);
-      const valorAtual = sel.value;
-      const unicos = Array.from(new Set(valores));
-      if (ordenar) {
-        unicos.sort((a, b) => a.localeCompare(b, "pt-BR"));
-      }
+    function extrairOpcoesUnicas(valores, ordenar) {
+      let temVazio = false;
+      const set = new Set();
 
-      sel.innerHTML = '<option value="">Todos</option>';
-      unicos.forEach((v) => {
-        const opt = document.createElement("option");
-        opt.value = v;
-        opt.textContent = v;
-        sel.appendChild(opt);
+      valores.forEach((v) => {
+        if (!v) {
+          temVazio = true;
+        } else {
+          set.add(v);
+        }
       });
 
-      if (unicos.includes(valorAtual)) {
-        sel.value = valorAtual;
-      } else {
-        sel.value = "";
+      const lista = Array.from(set);
+      if (ordenar) {
+        lista.sort((a, b) => a.localeCompare(b, "pt-BR"));
       }
+      if (temVazio) {
+        lista.push(VALOR_VAZIO);
+      }
+      return lista;
+    }
+
+    function atualizarRotuloBotaoFiltro(col) {
+      const btn = document.getElementById(`filter-btn-${col}`);
+      if (!btn) return;
+      const label = btn.querySelector(".filter-label");
+      const qtd = filtrosAtivos[col].size;
+
+      if (qtd === 0) {
+        label.textContent = "Todos";
+        btn.classList.remove("has-filter");
+      } else if (qtd === 1) {
+        const unico = Array.from(filtrosAtivos[col])[0];
+        label.textContent = unico === VALOR_VAZIO ? "(vazio)" : unico;
+        btn.classList.add("has-filter");
+      } else {
+        label.textContent = `(${qtd})`;
+        btn.classList.add("has-filter");
+      }
+    }
+
+    function abrirModalFiltro(coluna, titulo) {
+      colunaFiltroAtual = coluna;
+      document.getElementById("modal-filtro-titulo").textContent = `Filtrar: ${titulo}`;
+
+      const listaDiv = document.getElementById("modal-filtro-opcoes");
+      listaDiv.innerHTML = "";
+
+      const opcoes = opcoesFiltrosMes[coluna] || [];
+      const selecionados = filtrosAtivos[coluna];
+
+      if (opcoes.length === 0) {
+        listaDiv.innerHTML = '<p class="helper-text">Nenhuma opção disponível neste mês.</p>';
+      } else {
+        opcoes.forEach((valor) => {
+          const textoExibicao = valor === VALOR_VAZIO ? "(vazio)" : valor;
+          const label = document.createElement("label");
+          label.className = "filter-option-item";
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.value = valor;
+          cb.checked = selecionados.has(valor);
+
+          const span = document.createElement("span");
+          span.textContent = textoExibicao;
+
+          label.appendChild(cb);
+          label.appendChild(span);
+          listaDiv.appendChild(label);
+        });
+      }
+
+      document.getElementById("modal-filtro").classList.add("open");
+    }
+
+    function marcarTodosFiltro(marcar) {
+      document.querySelectorAll('#modal-filtro-opcoes input[type="checkbox"]').forEach((cb) => {
+        cb.checked = marcar;
+      });
+    }
+
+    function aplicarFiltroDoModal() {
+      if (!colunaFiltroAtual) return;
+
+      const checkboxes = document.querySelectorAll('#modal-filtro-opcoes input[type="checkbox"]');
+      const marcados = [];
+      checkboxes.forEach((cb) => {
+        if (cb.checked) marcados.push(cb.value);
+      });
+
+      // Se todos ou nenhum estiverem marcados, equivale a "sem filtro" (Todos)
+      if (marcados.length === 0 || marcados.length === checkboxes.length) {
+        filtrosAtivos[colunaFiltroAtual] = new Set();
+      } else {
+        filtrosAtivos[colunaFiltroAtual] = new Set(marcados);
+      }
+
+      atualizarRotuloBotaoFiltro(colunaFiltroAtual);
+      aplicarFiltros();
+      fecharModal("modal-filtro");
     }
 
     function aplicarFiltros() {
-      const fData = document.getElementById("filter-data").value;
-      const fHora = document.getElementById("filter-hora").value;
-      const fEvento = document.getElementById("filter-evento").value;
-      const fEndereco = document.getElementById("filter-endereco").value;
-
-      const temFiltro = Boolean(fData || fHora || fEvento || fEndereco);
+      const temFiltro = (
+        filtrosAtivos.data.size > 0 ||
+        filtrosAtivos.hora.size > 0 ||
+        filtrosAtivos.evento.size > 0 ||
+        filtrosAtivos.endereco.size > 0
+      );
       document.getElementById("btn-limpar-filtros").style.display = temFiltro ? "inline-flex" : "none";
 
       const trs = document.querySelectorAll("#agenda-tbody tr");
       trs.forEach((tr) => {
-        const okData = !fData || tr.dataset.data === fData;
-        const okHora = !fHora || tr.dataset.hora === fHora;
-        const okEvento = !fEvento || tr.dataset.evento === fEvento;
-        const okEndereco = !fEndereco || tr.dataset.endereco === fEndereco;
+        const valData = tr.dataset.data || VALOR_VAZIO;
+        const valHora = tr.dataset.hora || VALOR_VAZIO;
+        const valEvento = tr.dataset.evento || VALOR_VAZIO;
+        const valEndereco = tr.dataset.endereco || VALOR_VAZIO;
+
+        const okData = filtrosAtivos.data.size === 0 || filtrosAtivos.data.has(valData);
+        const okHora = filtrosAtivos.hora.size === 0 || filtrosAtivos.hora.has(valHora);
+        const okEvento = filtrosAtivos.evento.size === 0 || filtrosAtivos.evento.has(valEvento);
+        const okEndereco = filtrosAtivos.endereco.size === 0 || filtrosAtivos.endereco.has(valEndereco);
 
         tr.style.display = (okData && okHora && okEvento && okEndereco) ? "" : "none";
       });
     }
 
     function limparFiltros(reaplicar = true) {
-      document.getElementById("filter-data").value = "";
-      document.getElementById("filter-hora").value = "";
-      document.getElementById("filter-evento").value = "";
-      document.getElementById("filter-endereco").value = "";
+      filtrosAtivos.data.clear();
+      filtrosAtivos.hora.clear();
+      filtrosAtivos.evento.clear();
+      filtrosAtivos.endereco.clear();
+
+      ["data", "hora", "evento", "endereco"].forEach((col) => atualizarRotuloBotaoFiltro(col));
       if (reaplicar) aplicarFiltros();
     }
 
